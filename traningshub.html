@@ -1315,11 +1315,11 @@ Stäng
 
 
 function PolarCard({polar, pass, logs, onAttach, onDismiss, onSync, onReload}) {
-const [busy,setBusy]=useState(""), [msg,setMsg]=useState("");
+const [busy,setBusy]=useState(""), [msg,setMsg]=useState(""), [info,setInfo]=useState("");
 const [svar]=useState(()=>new URLSearchParams(window.location.search).get("polar"));
 useEffect(()=>{ onReload(); if (svar) window.history.replaceState(null,"",window.location.pathname); },[]);
 async function run(namn, fn) {
-setBusy(namn); setMsg("");
+setBusy(namn); setMsg(""); setInfo("");
 try { await fn(); } catch(e) { setMsg(e.message||"Något gick fel"); }
 setBusy("");
 }
@@ -1338,12 +1338,13 @@ return (
 <>
 <p style={{fontSize:FS.small,color:C.muted,margin:"8px 0 12px",lineHeight:1.6}}>Ansluten.{polar.syncedAt?` Hämtat ${new Date(polar.syncedAt).toLocaleString("sv-SE",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}.`:""}</p>
 <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
-<button disabled={!!busy} onClick={()=>run("sync",async()=>{ await onSync(); setMsg("Klart."); })} style={quiet}>{busy==="sync"?"Hämtar…":"Hämta nu"}</button>
+<button disabled={!!busy} onClick={()=>run("sync",async()=>{ const nya = await onSync(); setInfo(nya?`Hämtade ${nya} pass.`:"Inget nytt hos Polar än. Öppna Polar Beat så att passet synkas, och försök igen."); })} style={quiet}>{busy==="sync"?"Hämtar…":"Hämta nu"}</button>
 <button disabled={!!busy} onClick={()=>run("bort",async()=>{ if(!window.confirm("Koppla från Polar? Pulsen på dina pass finns kvar.")) return; await polarCall("disconnect"); await onReload(); })} style={quiet}>Koppla från</button>
 </div>
 </>
 )}
-{polar&&(msg||(svar&&svar!=="ok")||polar.error)&&<p role="status" style={{fontSize:FS.small,color:msg==="Klart."?C.muted:C.warn,marginTop:10,lineHeight:1.5}}>{msg||polar.error||(svar==="nej"?"Anslutningen avbröts.":"Anslutningen gick inte igenom. Försök igen.")}</p>}
+{info&&<p role="status" style={{fontSize:FS.small,color:C.muted,marginTop:10,lineHeight:1.5}}>{info}</p>}
+{polar&&(msg||(svar&&svar!=="ok")||polar.error)&&<p role="status" style={{fontSize:FS.small,color:C.warn,marginTop:10,lineHeight:1.5}}>{msg||polar.error||(svar==="nej"?"Anslutningen avbröts.":"Anslutningen gick inte igenom. Försök igen.")}</p>}
 {vantar.map(p=>{
 const dag=logs.filter(l=>l.date===p.date&&!l.hr), min=Math.round((p.samples[p.samples.length-1]?.[0]||0)/60);
 return (
@@ -2126,7 +2127,8 @@ const habitQueue = useRef(Promise.resolve());
 const viewRef = useRef("home");
 const [polar,setPolar]=useState(null);
 const [polarPass,setPolarPass]=useState([]);
-const polarSyncAt = useRef(0), polarBusy = useRef(false), polarTried = useRef(new Set());
+const polarSyncAt = useRef(0), polarBusy = useRef(false), polarTried = useRef(new Set()), polarJakt = useRef(null), logsRef = useRef([]);
+logsRef.current = logs;
 viewRef.current = view;
 
 const parse = (val, fallback) => { try { return val ? JSON.parse(val) : fallback; } catch(e) { console.error(e); return fallback; } };
@@ -2164,15 +2166,30 @@ const st = await polarCall("status");
 setPolar(st);
 if (!st.connected || statusOnly&&Date.now()-polarSyncAt.current < 5*60000) return;
 polarSyncAt.current = Date.now();
-await polarCall("sync");
+const {nya} = await polarCall("sync");
 setPolarPass(await dbLoadPolar());
 setPolar(await polarCall("status"));
+return nya;
 } catch(e) {
 console.warn("Polar:",e.message);
 setPolar(p=>({...(p||{okand:true}),error:e instanceof TypeError?"Polar går inte att nå just nu.":e.message}));
 if (force) throw e;
 }
 }
+/* Efter ett nyloggat pass: leta direkt och några gånger till, eftersom Polar Beat ibland synkar sent.
+   Slutar när passet fått puls. Kommer synken ännu senare säger Polar till, och pulsen läggs på nästa gång appen öppnas. */
+const POLAR_FORSOK = [0, 60, 180, 480];
+function polarLeta(id, n=0) {
+clearTimeout(polarJakt.current?.timer);
+if (n>=POLAR_FORSOK.length) { polarJakt.current = null; return; }
+polarJakt.current = {id, timer:setTimeout(async()=>{
+const l = logsRef.current.find(x=>String(x.id)===String(id));
+if (!l||l.hr) { polarJakt.current = null; return; }
+try { await polarRefresh(true); } catch(e) { /* nästa försök, eller nästa gång appen öppnas */ }
+if (polarJakt.current?.id===id) polarLeta(id, n+1);
+}, (POLAR_FORSOK[n]-(POLAR_FORSOK[n-1]||0))*1000)};
+}
+useEffect(()=>()=>clearTimeout(polarJakt.current?.timer),[]);
 async function polarAttach(p, logId) {
 const hr = polarHR(p);
 if (!hr.ok) throw new Error(hr.error);
@@ -2213,7 +2230,7 @@ if (document.visibilityState!=="visible") return;
 const t = todayStr(), prev = autoDateRef.current;
 if (t!==prev) { autoDateRef.current = t; setForm(f=>(!f.id && f.date===prev) ? {...f,date:t} : f); }
 if (viewRef.current!=="settings") fetchShared().catch(e=>console.error(e));
-polarRefresh();
+polarRefresh(!!polarJakt.current).catch(()=>{});
 };
 document.addEventListener("visibilitychange",onShow);
 return () => document.removeEventListener("visibilitychange",onShow);
@@ -2264,6 +2281,7 @@ const fresh=freshForm();
 setForm(fresh);
 /* Passet är sparat. Misslyckas bara utkastet ska det inte se ut som att passet gjorde det. */
 dbSaveState(DRAFT_KEY, JSON.stringify(fresh)).catch(e=>console.error(e));
+if (Math.abs(new Date(todayStr()+"T12:00:00")-new Date(entry.date+"T12:00:00"))<=2*864e5) polarLeta(entry.id);
 }
 setView("history");
 } catch(e) { alert("Kunde inte spara passet: "+e.message); }
