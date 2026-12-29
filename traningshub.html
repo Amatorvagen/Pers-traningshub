@@ -460,6 +460,15 @@ if (isNaN(ms) || isNaN(bpm) || bpm < 25 || bpm > 240) continue;
 samples.push([ms, bpm]);
 }
 
+return buildHR(samples, fileName);
+} catch(e) {
+return {ok:false, error:"Kunde inte läsa filen: "+(e.message||"okänt fel")};
+}
+}
+
+/* Bygger passets pulsdata ur [millisekunder, slag]. Samma räkning för filer och för Polar-kopplingen. */
+function buildHR(samples, fileName) {
+try {
 if (samples.length === 0) return {ok:false, error:"Filen saknar pulsdata (HeartRateBpm)"};
 if (samples.length < 30) return {ok:false, error:`För få pulsvärden (${samples.length}) – filen verkar ofullständig`};
 
@@ -1015,6 +1024,32 @@ const state = {};
 return {version:2, exportedAt:new Date().toISOString(), logs, state};
 }
 
+/* ── POLAR ── Funktionen polar-callback i Supabase hämtar passen från Polar Flow och lägger dem i
+   polar_pass. Appen lägger pulsen på rätt loggat pass och bockar av raden. */
+async function polarCall(action) {
+const {data} = await sb.auth.getSession();
+const r = await fetch(`${SUPABASE_URL}/functions/v1/polar-callback`, {method:"POST",
+headers:{"Content-Type":"application/json", apikey:SUPABASE_KEY, Authorization:`Bearer ${data.session?.access_token||""}`},
+body:JSON.stringify({action})});
+const d = await r.json().catch(()=>({}));
+if (!r.ok) throw new Error(d.error||"Polar svarar inte just nu");
+return d;
+}
+async function dbLoadPolar() {
+const {data,error} = await sb.from("polar_pass").select("id,date,start_ms,sport,samples").is("log_id",null).eq("dismissed",false);
+if (error) throw new Error(error.message);
+return data||[];
+}
+async function dbMarkPolar(id, d) {
+const {error} = await sb.from("polar_pass").update(d).eq("id",id);
+if (error) throw new Error(error.message);
+}
+const polarHR = p => buildHR(p.samples.map(([sek,slag])=>[Number(p.start_ms)+sek*1000,slag]), "Polar Flow");
+const polarTid = p => { const d=new Date(Number(p.start_ms)); return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+/* Pulsen finns redan på ett pass den dagen, till exempel från en fil. */
+const polarFinns = (p, logs) => logs.some(l=>l.date===p.date&&l.hr&&l.hr.startTime===polarTid(p));
+const POLAR_ANNAT = /RUNNING|CYCLING|WALKING|HIKING|SWIMMING/i;
+
 const DRAFT_KEY = "form-draft";
 const HABITS_KEY = "daily-habits";
 
@@ -1279,7 +1314,54 @@ Stäng
 }
 
 
-function SettingsView({logs,onImport,goals,onSaveGoals,onSaveHR,onSetStart}) {
+function PolarCard({polar, pass, logs, onAttach, onDismiss, onSync, onReload}) {
+const [busy,setBusy]=useState(""), [msg,setMsg]=useState("");
+const [svar]=useState(()=>new URLSearchParams(window.location.search).get("polar"));
+useEffect(()=>{ onReload(); if (svar) window.history.replaceState(null,"",window.location.pathname); },[]);
+async function run(namn, fn) {
+setBusy(namn); setMsg("");
+try { await fn(); } catch(e) { setMsg(e.message||"Något gick fel"); }
+setBusy("");
+}
+const vantar = pass.filter(p=>!polarFinns(p,logs));
+return (
+<div style={{background:C.surface,borderRadius:18,padding:"16px 18px"}}>
+<div style={labelStyle}>Puls från Polar</div>
+{!polar?<p style={{fontSize:FS.small,color:C.muted,marginTop:8}}>{msg||"Kollar anslutningen…"}</p>:polar.okand?null:!polar.connected?(
+<>
+<p style={{fontSize:FS.small,color:C.muted,margin:"8px 0 12px",lineHeight:1.6}}>Anslut en gång, så hämtas pulsen av sig själv när Polar Beat har synkat.</p>
+{polar.ready
+?<button disabled={!!busy} onClick={()=>run("start",async()=>{ window.location.href=(await polarCall("start")).url; })} style={primary}>{busy?"Öppnar Polar…":"Anslut Polar"}</button>
+:<p style={{fontSize:FS.small,color:C.warn}}>Nyckeln till Polar saknas i Supabase.</p>}
+</>
+):(
+<>
+<p style={{fontSize:FS.small,color:C.muted,margin:"8px 0 12px",lineHeight:1.6}}>Ansluten.{polar.syncedAt?` Hämtat ${new Date(polar.syncedAt).toLocaleString("sv-SE",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}.`:""}</p>
+<div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+<button disabled={!!busy} onClick={()=>run("sync",async()=>{ await onSync(); setMsg("Klart."); })} style={quiet}>{busy==="sync"?"Hämtar…":"Hämta nu"}</button>
+<button disabled={!!busy} onClick={()=>run("bort",async()=>{ if(!window.confirm("Koppla från Polar? Pulsen på dina pass finns kvar.")) return; await polarCall("disconnect"); await onReload(); })} style={quiet}>Koppla från</button>
+</div>
+</>
+)}
+{polar&&(msg||(svar&&svar!=="ok")||polar.error)&&<p role="status" style={{fontSize:FS.small,color:msg==="Klart."?C.muted:C.warn,marginTop:10,lineHeight:1.5}}>{msg||polar.error||(svar==="nej"?"Anslutningen avbröts.":"Anslutningen gick inte igenom. Försök igen.")}</p>}
+{vantar.map(p=>{
+const dag=logs.filter(l=>l.date===p.date&&!l.hr), min=Math.round((p.samples[p.samples.length-1]?.[0]||0)/60);
+return (
+<div key={p.id} style={{borderTop:`1px solid ${C.border}`,marginTop:14,paddingTop:12}}>
+<div style={{fontSize:FS.body,fontWeight:600,color:C.text}}>{formatDate(p.date)} · {polarTid(p)} · {min} min</div>
+{dag.length===0&&<div style={{fontSize:FS.small,color:C.muted,marginTop:2}}>Läggs till när du har loggat passet.</div>}
+<div style={{display:"flex",gap:8,flexWrap:"wrap",marginTop:8}}>
+{dag.map(l=><button key={l.id} disabled={!!busy} onClick={()=>run(p.id,()=>onAttach(p,l.id))} style={quiet}>Lägg på {l.otherTitle||l.type}</button>)}
+<button disabled={!!busy} onClick={()=>run(p.id,()=>onDismiss(p.id))} style={{...quiet,background:"transparent",color:C.muted,padding:"10px 6px"}}>Ta inte med</button>
+</div>
+</div>
+);
+})}
+</div>
+);
+}
+
+function SettingsView({polarCard,logs,onImport,goals,onSaveGoals,onSaveHR,onSetStart}) {
 const [importText,setImportText]=useState("");
 const [importStatus,setImportStatus]=useState(null);
 const [tcxResults,setTcxResults]=useState([]);
@@ -1369,8 +1451,10 @@ const btnStyle=quiet;
 return (
 <div style={{display:"flex",flexDirection:"column",gap:14}}>
 
+{polarCard}
+
 <div style={{background:C.surface,border:"none",borderRadius:18,padding:"16px 18px"}}>
-<div style={labelStyle}>Importera pulsdata (TCX)</div>
+<div style={labelStyle}>Importera pulsfil (TCX)</div>
 <p style={{fontSize:FS.small,color:C.muted,margin:"8px 0 12px",lineHeight:1.7}}>
 Exportera TCX från flow.polar.com och ladda upp här. Flera filer går bra samtidigt – varje fil matchas mot passet med samma datum. På iPhone: välj Bläddra i filväljaren och leta upp filen där.
 </p>
@@ -2019,7 +2103,7 @@ const [hrGroup,setHrGroup]=useState(null);
 const [trendType,setTrendType]=useState("ABC");
 const [logs,setLogs]=useState([]);
 const [form,setForm]=useState(emptyForm);
-const [view,setView]=useState("home");
+const [view,setView]=useState(()=>new URLSearchParams(window.location.search).has("polar")?"settings":"home");
 const [loading,setLoading]=useState(true);
 const [loadError,setLoadError]=useState(null);
 const [saving,setSaving]=useState(false);
@@ -2040,6 +2124,9 @@ const editStartRef = useRef("");
 const autoDateRef = useRef(todayStr());
 const habitQueue = useRef(Promise.resolve());
 const viewRef = useRef("home");
+const [polar,setPolar]=useState(null);
+const [polarPass,setPolarPass]=useState([]);
+const polarSyncAt = useRef(0), polarBusy = useRef(false), polarTried = useRef(new Set());
 viewRef.current = view;
 
 const parse = (val, fallback) => { try { return val ? JSON.parse(val) : fallback; } catch(e) { console.error(e); return fallback; } };
@@ -2067,6 +2154,56 @@ setLoading(false);
 }
 useEffect(()=>{ load(); },[]);
 
+/* Polar är ett tillägg: går det inte att nå ska resten av appen fungera som vanligt.
+   Polar säger själv till vid nya pass; hämtningen här är reserven om det skulle missas. */
+async function polarRefresh(force, statusOnly) {
+try {
+setPolarPass(await dbLoadPolar());
+if (!force && !statusOnly && Date.now()-polarSyncAt.current < 5*60000) return;
+const st = await polarCall("status");
+setPolar(st);
+if (!st.connected || statusOnly&&Date.now()-polarSyncAt.current < 5*60000) return;
+polarSyncAt.current = Date.now();
+await polarCall("sync");
+setPolarPass(await dbLoadPolar());
+setPolar(await polarCall("status"));
+} catch(e) {
+console.warn("Polar:",e.message);
+setPolar(p=>({...(p||{okand:true}),error:e instanceof TypeError?"Polar går inte att nå just nu.":e.message}));
+if (force) throw e;
+}
+}
+async function polarAttach(p, logId) {
+const hr = polarHR(p);
+if (!hr.ok) throw new Error(hr.error);
+/* Läser om passet före skrivning, så att inget som ändrats på annat håll skrivs över. */
+const target = (await dbLoadLogs()).find(l=>String(l.id)===String(logId));
+if (!target) throw new Error("Passet hittades inte");
+if (target.hr) throw new Error("Passet har redan pulsdata");
+const updated = {...target, hr: hr.data};
+await dbSaveLog(updated);
+setLogs(prev=>prev.map(l=>String(l.id)===String(logId)?updated:l));
+await dbMarkPolar(p.id, {log_id:Number(logId)});
+setPolarPass(prev=>prev.filter(x=>x.id!==p.id));
+}
+async function polarDismiss(id) { await dbMarkPolar(id,{dismissed:true}); setPolarPass(prev=>prev.filter(x=>x.id!==id)); }
+useEffect(()=>{ if (!loading&&!loadError) polarRefresh(); },[loading,loadError]);
+/* Läggs på av sig självt bara när det är entydigt: ett enda loggat pass och ett enda Polar-pass den
+   dagen, och inte en löprunda eller cykeltur. Annars väljer Per under Mer. Aldrig mitt i en redigering. */
+useEffect(()=>{
+if (loading||loadError||form.id||saving||polarBusy.current) return;
+const p = polarPass.find(p=>{
+if (polarTried.current.has(p.id)||POLAR_ANNAT.test(p.sport||"")||polarFinns(p,logs)) return false;
+const dag = logs.filter(l=>l.date===p.date);
+return dag.length===1 && !dag[0].hr && polarPass.filter(x=>x.date===p.date).length===1;
+});
+if (!p) return;
+polarTried.current.add(p.id); polarBusy.current = true;
+polarAttach(p, logs.find(l=>l.date===p.date).id)
+.catch(e=>console.warn("Polar:",e.message))
+.finally(()=>{ polarBusy.current = false; setPolarPass(x=>[...x]); });
+},[logs,polarPass,form.id,saving,loading,loadError]);
+
 /* När appen tas fram igen: hämta det som kan ha ändrats på annat håll (en Claude-chatt
    skriver planen direkt i databasen) och flytta fram datumet om det blivit en ny dag. */
 useEffect(()=>{
@@ -2076,6 +2213,7 @@ if (document.visibilityState!=="visible") return;
 const t = todayStr(), prev = autoDateRef.current;
 if (t!==prev) { autoDateRef.current = t; setForm(f=>(!f.id && f.date===prev) ? {...f,date:t} : f); }
 if (viewRef.current!=="settings") fetchShared().catch(e=>console.error(e));
+polarRefresh();
 };
 document.addEventListener("visibilitychange",onShow);
 return () => document.removeEventListener("visibilitychange",onShow);
@@ -2993,7 +3131,7 @@ color={C.pulse} max={180}/>
 )}
 
 {view==="habits"&&<HabitsView habits={habits} onToggle={toggleHabit} isDesktop={isDesktop}/>}
-{view==="settings"&&<SettingsView logs={logs} onImport={handleImport} goals={goals} onSaveGoals={saveGoals} onSaveHR={saveHR} onSetStart={saveHrStart}/>}
+{view==="settings"&&<SettingsView polarCard={<PolarCard polar={polar} pass={polarPass} logs={logs} onAttach={polarAttach} onDismiss={polarDismiss} onSync={()=>polarRefresh(true)} onReload={()=>polarRefresh(false,true)}/>} logs={logs} onImport={handleImport} goals={goals} onSaveGoals={saveGoals} onSaveHR={saveHR} onSetStart={saveHrStart}/>}
 </div>
 </div>
 </div>
@@ -3051,7 +3189,7 @@ window.__startHub = () => ReactDOM.createRoot(document.getElementById("root")).r
     $('hubtoreset').hidden=m!=='login';
     $('hubmsg').textContent=msg||'';
   }
-  function show(m,msg){ $('root').hidden=true; $('hubauth').hidden=false; setMode(m||'login',msg); }
+  function show(m,msg){ $('root').hidden=true; $('hubauth').hidden=false; setMode(m||'login',msg||(/[?&]polar=ok/.test(location.search)?'Polar är anslutet. Du kan stänga den här sidan och gå tillbaka till Friggan.':'')); }
   function start(){ $('hubauth').hidden=true; $('root').hidden=false; if(started) return; started=true; window.__startHub(); }
   function errText(e){
     const msg=String((e&&e.message)||'');

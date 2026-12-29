@@ -51,6 +51,13 @@ Appen ska ha samma stil som Gläntan (Pers privata lista). Läs `DESIGN.md` inna
 
 Färgerna följer årstiderna och delas med Gläntan. Använd Gläntans variabler i `C` (`var(--bg)`, `var(--forest)` …), aldrig hexvärden för dem. `lib/sasong.js` hämtar dem från https://glantan.vercel.app/sasonger.json och har en reserv i filen. Årstidernas färger ändras i Gläntan, inte här. Inget säsongsinslag får röra sig under ett pass.
 
+## Polar
+Pulsen hämtas från Polar Flow via AccessLink. Edge-funktionen `polar-callback` (källa i `supabase/functions/`, tabeller i `supabase/polar.sql`) sköter anslutning, webbhook och hämtning och lägger passen i `polar_pass`. Appen lägger pulsen på rätt loggat pass (`polarAttach`) och räknar med samma `buildHR` som filimporten.
+
+- Funktionen driftsätts med `verify_jwt = false`, eftersom Polar anropar den utan inloggning. Den kontrollerar själv: `state` vid anslutning, HMAC-signatur på webbhooken, Pers inloggning för allt annat. Ta inte bort någon av kontrollerna.
+- `POLAR_CLIENT_ID` och `POLAR_CLIENT_SECRET` ligger som hemligheter i Supabase. `polar_auth` (token) får aldrig bli läsbar från appen.
+- Polar lämnar bara ut pass som laddats upp efter anslutningen, högst 30 dagar bakåt. Äldre pass importeras som TCX-fil.
+
 ## Säkerhet
 - Inloggning krävs (formuläret längst ner i `traningshub.html` startar appen via `window.__startHub`). Samma konto som Gläntan.
 - training_logs och app_state har kolumnen owner (default auth.uid()). Begränsande policy `hub_only_owner` släpper bara igenom ägarens rader; anon har inga rättigheter. Ändra aldrig så att något blir läsbart för anon.
