@@ -119,7 +119,7 @@ Minst 13 px. Siffror som jämförs får `font-variant-numeric: tabular-nums`. Bi
 | Höst | 1 september till 30 november | inte ritad, grunden gäller |
 
 - **Gemensamt för apparna:** färger, datum och känsla.
-- **Eget i varje app:** bilder och detaljer. Snö, granar och ljusslingor hör till Gläntan. Träningshubben har bara färgerna och kanske en liten detalj, och inget som rör sig under ett pass.
+- **Eget i varje app:** bilder och detaljer. Snö, granar och ljusslingor hör till Gläntan. Träningshubben (Friggan) har den gula friggeboden på förstasidan, med snö, knoppar, rosor och syren eller höstlöv efter årstid, och inget som rör sig under ett pass.
 
 Vinterns värden (en säsong anger bara det som skiljer från grunden):
 
@@ -128,6 +128,8 @@ Vinterns värden (en säsong anger bara det som skiljer från grunden):
 ```
 
 ## Till träningshubben
+
+**Gjort den 29 december 2026.** Hubben heter nu Friggan. Avsnittet finns kvar som förklaring till hur färgerna hänger ihop.
 
 Hubben har redan alla färger samlade i objektet `C` i `traningshub.html`. Byt hexvärdena mot Gläntans variabler och låt namnen stå, så följer nästan hela appen med utan att logiken rörs, och årstiderna byts av sig själva.
 

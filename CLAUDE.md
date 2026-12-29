@@ -1,4 +1,6 @@
-# Pers Träningshub
+# Friggan (tidigare Pers Träningshub)
+
+Appen heter Friggan, efter friggeboden där Per tränar. Repo, filnamn och adress har kvar det gamla namnet.
 
 React och supabase-js ligger i `lib/` med låst version, Supabase-projekt `amtzgpiddevnuoxpvevj`. Deployas av Vercel vid push av `index.html`.
 
@@ -11,7 +13,12 @@ React och supabase-js ligger i `lib/` med låst version, Supabase-projekt `amtzg
 - Filer flyttas som filer (git eller filuppladdning), aldrig via urklipp – urklipp förstör radbrytningar.
 
 ## Utseende
-Färger (`C`), typsnitt (`F`) och textstorlekar (`FS`) bestäms på ett ställe överst i JSX-blocket. Skriv aldrig hexfärger, typsnittsnamn eller rem-storlekar direkt i komponenterna.
+Stilen är släkt med Gläntan och beskrivs i `DESIGN.md`. Färger (`C`), typsnitt (`F`) och textstorlekar (`FS`) bestäms på ett ställe överst i JSX-blocket. Skriv aldrig hexfärger, typsnittsnamn eller rem-storlekar direkt i komponenterna.
+
+- Färgerna i `C` är css-variabler från `lib/sasong.js`, som byter dem efter årstid. De går inte att sätta ihop med tillägg (`C.accent + "22"`).
+- Passfärgerna används som prick eller linje, inte som text eller stora ytor. Minst 13 px text.
+- `Friggan` är bilden på förstasidan. `arstid()` väljer årstid, och ett ljus tänds per pass i veckan: lampan, fönstret, sedan en lykta i taget. Bildens färger ligger i `SCEN`. Den rör sig aldrig och visas inte när man loggar.
+- Lexend, ikonen (`ikon.svg` är källan till png-filerna) och `friggan.webmanifest` ligger i `lib/`.
 
 ## Regler som skyddar datan
 - `dbLoadState` returnerar null bara när nyckeln saknas och kastar vid fel. Fånga aldrig felet och fortsätt med tomt värde: nästa sparning skriver då över riktig data. Går inläsningen inte visas en felskärm utan vyer.
@@ -40,9 +47,9 @@ En rad per pass. Text före ett kolon blir etikett. `week` är ISO-vecka – kor
 Alla fält är frivilliga; de som saknas faller tillbaka på `PROGRAM_PLAN`. Tom sträng betyder medvetet tomt. `status` visas som parentes på förstasidan och är rätt ställe för "var vi faktiskt står nu". `dateRange` är startdatum, `dateEnd` slutdatum; de styr om programmet visas som pågående eller avklarat.
 
 ## Design
-Appen ska ha samma stil som Gläntan (Pers privata lista). Läs `DESIGN.md` innan du ändrar något i utseendet och följ den: färger, typsnitt, mått, byggstenar och en föreslagen ordning för omgörningen längst ner. Ändra bara utseendet, inte logiken eller datan, när stilen byts. Originalet ligger i Amatorvagen/pers-lista, `glantan/DESIGN.md`.
+Appen ska ha samma stil som Gläntan (Pers privata lista). Läs `DESIGN.md` innan du ändrar något i utseendet och följ den: färger, typsnitt, mått, byggstenar. Friggan är en egen, besläktad app: den gula boden är dess, granar och ljusslingor hör till Gläntan. Originalet ligger i Amatorvagen/pers-lista, `glantan/DESIGN.md`.
 
-Färgerna följer årstiderna och delas med Gläntan. Använd Gläntans variabler i `C` (`var(--bg)`, `var(--forest)` …), aldrig hexvärden för dem. `lib/sasong.js` hämtar dem från https://glantan.vercel.app/sasonger.json och har en reserv i filen; den är färdig men ska kopplas in när stilen byts (se DESIGN.md, Till träningshubben). Årstidernas färger ändras i Gläntan, inte här. Inget säsongsinslag får röra sig under ett pass.
+Färgerna följer årstiderna och delas med Gläntan. Använd Gläntans variabler i `C` (`var(--bg)`, `var(--forest)` …), aldrig hexvärden för dem. `lib/sasong.js` hämtar dem från https://glantan.vercel.app/sasonger.json och har en reserv i filen. Årstidernas färger ändras i Gläntan, inte här. Inget säsongsinslag får röra sig under ett pass.
 
 ## Säkerhet
 - Inloggning krävs (formuläret längst ner i `traningshub.html` startar appen via `window.__startHub`). Samma konto som Gläntan.

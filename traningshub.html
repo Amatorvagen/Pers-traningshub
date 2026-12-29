@@ -3,21 +3,58 @@
 <html lang="sv">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Träningshub">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%233A2010'/%3E%3Ccircle cx='90' cy='108' r='52' fill='%23C47C4C'/%3E%3Cpath d='M70 72 Q70 28 90 28 Q110 28 110 72' stroke='%233A2010' stroke-width='16' fill='none' stroke-linecap='round'/%3E%3Ctext x='90' y='122' text-anchor='middle' font-family='sans-serif' font-weight='800' font-size='34' fill='%23FDF5EE'%3EPTH%3C/text%3E%3C/svg%3E">
-<title>Pers Träningshub</title>
-<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-title" content="Friggan">
+<meta name="theme-color" content="#D3E0D2">
+<script src="lib/sasong.js"></script>
+<link rel="icon" href="lib/ikon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="lib/ikon-180.png">
+<link rel="manifest" href="lib/friggan.webmanifest">
+<title>Friggan</title>
 <script src="lib/react-18.3.1.min.js"></script>
 <script src="lib/react-dom-18.3.1.min.js"></script>
 <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
 <script src="lib/supabase-js-2.121.0.min.js"></script>
 <style>
+  @font-face { font-family: "Lexend"; src: url("lib/lexend-6.0.1.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { background: #F0E8DE; -webkit-text-size-adjust: 100%; }
-  input:focus, textarea:focus, select:focus { font-size: 16px !important; }
+  body { background: var(--bg); color: var(--ink); font-family: "Lexend", system-ui, sans-serif; -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
+  input:focus, textarea:focus, select:focus { font-size: 16px !important; border-color: var(--ring) !important; }
+  input.stor:focus { font-size: 28px !important; }
+  input::placeholder, textarea::placeholder { color: var(--faint); opacity: .75; }
+  button, label { -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
+
+  .band { background: var(--band); border-radius: 0 0 30px 30px; overflow: hidden; position: relative; }
+  .bandtext { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 26px) 22px 20px; }
+  .band .kick { font-size: 14px; font-weight: 500; color: var(--ink2); }
+  .band h1 { font-size: 36px; font-weight: 650; letter-spacing: -.025em; line-height: 1.05; color: var(--ink); margin-top: 3px; }
+  .band.hem { height: calc(env(safe-area-inset-top, 0px) + 304px); }
+  .band.hem .bild { position: absolute; inset: auto 0 0 0; height: 262px; }
+  .band.hem .ljus { font-size: 14px; color: var(--ink2); margin-top: 7px; font-weight: 500; }
+  .sida { max-width: 860px; margin: 0 auto; padding: 18px 20px calc(env(safe-area-inset-bottom, 0px) + 104px); }
+
+  .flikar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: center; gap: 1px; padding: 22px 6px calc(env(safe-area-inset-bottom, 0px) + 10px); background: linear-gradient(to top, var(--bg) 68%, transparent); }
+  .flikar button { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink2); min-height: 44px; padding: 8px 10px; border-radius: 999px; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
+  .flikar button.on { background: var(--band); color: var(--ink); font-weight: 600; }
+  .flikar .marke { display: none; }
+  @media (max-width: 385px) { .flikar { gap: 0; padding-left: 2px; padding-right: 2px; } .flikar button { padding: 8px 7px; font-size: 13px; } }
+  @media (min-width: 900px) {
+    .skal { padding-left: 272px; }
+    .flikar { right: auto; top: 0; width: 272px; flex-direction: column; justify-content: flex-start; gap: 4px; padding: 28px 18px; background: var(--band); }
+    .flikar button { text-align: left; border-radius: 12px; font-size: 16px; padding: 10px 14px; }
+    .flikar button.on { background: var(--white); }
+    .flikar .marke { display: flex; align-items: center; gap: 11px; font-size: 22px; font-weight: 650; letter-spacing: -.02em; padding: 0 8px 18px; }
+    .flikar .marke img { width: 38px; height: 38px; border-radius: 10px; }
+    .ram { max-width: 1010px; margin: 0 auto; padding: 24px 28px 0; }
+    .band { border-radius: 28px; }
+    .band.hem { height: 340px; }
+    .band.hem .bild { height: 300px; }
+    .bandtext { max-width: none; padding: 26px 30px 22px; }
+    .sida { max-width: 1010px; padding: 22px 28px 60px; }
+  }
 </style>
 </head>
 <body>
@@ -49,27 +86,163 @@ const FEELING_LABELS = ["Kört slut","Tung","Ok","Bra","Stark"];
 
 
 /* ══ UTSEENDE ══ Färger, typsnitt och textstorlekar bestäms här och ingen annanstans. */
-const F = {head:"'Syne',sans-serif", body:"'DM Mono','Courier New',monospace"};
-const FS = {micro:"0.6875rem", small:"0.72rem", body:"0.8rem", lead:"0.88rem", title:"1rem", big:"1.35rem", huge:"2.8rem"};
+const F = {head:"'Lexend',system-ui,sans-serif", body:"'Lexend',system-ui,sans-serif"};
+const FS = {micro:"0.8125rem", small:"0.875rem", body:"0.9375rem", lead:"1rem", title:"1.125rem", big:"1.625rem", huge:"2.25rem"};
+/* Årstidens färger är css-variabler från lib/sasong.js. De går inte att sätta ihop med tillägg (C.accent + "22").
+   Passfärgerna är Gläntans kategorifärger: använd dem som prick eller linje, aldrig som text eller stora ytor. */
 const C = {
-bg:"#F0E8DE",surface:"#FDF5EE",surfaceAlt:"#F8EFE4",
-border:"#E5D4C0",border2:"#D4BFA8",text:"#3A2010",muted:"#7A6A50",faint:"#A89878",
-accent:"#C47C4C",accentLight:"#FFECD8",accentMid:"#D4946A",
-press:"#E4F0F8",pressBorder:"#BADFE9",pressText:"#3A6878",
-abc:"#FFF0E4",abcBorder:"#E8C8A8",abcText:"#7A3A10",
-other:"#F0ECF8",otherBorder:"#C8B8D8",otherText:"#3A1A68",
-ww:"#E8F4E8",wwBorder:"#A8D4A8",wwText:"#1A5A1A",
-orange:"#A06020",orangeBg:"#FDF3EC",orangeBorder:"#E8C8A8",
-red:"#B84040",shadow:"rgba(58,32,16,0.08)",
-missedBg:"#EDE8E0",missedBorder:"#C8BFB0",missedText:"#7A7060",
-navText:"#5A4A30",navActive:"#C47C4C",
-  /* Giant, puls och lägen */
-  giantText:"#4A1A78",pulse:"#A03828",ok:"#2A6A2A",giantStrong:"#7A3A9A",giantMid:"#9A68B8",
-  pulseBorder:"#E8C4BC",giant:"#F0EAF8",giantBorder:"#C8A8D8",errBg:"#FFF0F0",errBorder:"#F0B8B8",
-  pulseMid:"#C4564C",err:"#A05050",warnBg:"#FDF6E3",okBg:"#F4F8EE",warnBorder:"#E8D8A8",
-  okBorder:"#90C890",warn:"#8A6A20",pulseBg:"#FBF3F1",panel:"#F4F0EA",chartGreen:"#2A8A4A",
-  chartBlue:"#2A6A8A",
+bg:"var(--bg)",band:"var(--band)",surface:"var(--white)",surfaceAlt:"var(--card)",
+border:"var(--line)",border2:"var(--ring)",text:"var(--ink)",muted:"var(--mut)",faint:"var(--faint)",
+accent:"var(--forest)",onAccent:"var(--onforest)",accentLight:"var(--soft)",accentMid:"var(--ink2)",
+shadow:"var(--shadow)",scrim:"rgba(38,51,43,.38)",
+abc:"#B08A4A",press:"#5B7FA0",giant:"#8A6A9A",ww:"#7A7F3E",other:"#4F8A86",
+pulse:"#B06A6A",chartGreen:"#4E7A5C",chartBlue:"#5B7FA0",chartTeal:"#4F8A86",
+ok:"var(--forest)",warn:"var(--warn)",err:"var(--warn)",
 };
+
+/* ══ FRIGGAN ══ Bilden i toppytan. Årstiden följer datumet, samma gränser som i lib/sasong.js.
+   Ett ljus tänds för varje pass i veckan: lampan, fönstret, sedan en lykta i taget på gräset.
+   Bilden rör sig aldrig. Den enda platsen i appen med egna fasta färger är SCEN. */
+function arstid(d) {
+const m = (d||new Date()).getMonth();
+return m===11||m<2 ? "vinter" : m<5 ? "var" : m<8 ? "sommar" : "host";
+}
+const SCEN = {
+vagg:"#E6B84F",vaggSida:"#CB9C3C",ribba:"#D2A340",ribbaSida:"#B78A31",skugga:"#A87B27",foder:"#FBF8F1",foderSkugga:"#D5DAD6",
+tak:"#4C565A",ruta:"#33424A",ljus:"#FFDB8C",sken:"#FFC65C",lampaAv:"#F6EBD3",jarn:"#2E3536",
+rosor:["#D9577B","#E98AA2","#C73E63"],syren:["#A98BC9","#C2A9DC","#8F70B5"],nypon:"#C4452F",
+vinter:{mark:"#F4F9FB",mark2:"#DFEBF0",bak:"#9DB6C0",bak2:"#B3C8D1",gren:"#6F6A68",blad:null,sol:"#FBDCC0",granntak:"#C9D8DE",grannvagg:"#D8CDB0"},
+var:{mark:"#A9C48C",mark2:"#94B47A",bak:"#A9C3A0",bak2:"#BCD1B3",gren:"#7A6350",blad:["#9CC167","#B5D37F","#86AF58"],sol:"#FBF0D2",granntak:"#B96A52",grannvagg:"#EBDCB0"},
+sommar:{mark:"#8DB46C",mark2:"#79A25A",bak:"#86AC82",bak2:"#9DBE97",gren:"#6E5A48",blad:["#5E8F4A","#76A85B","#4C7B3F"],sol:"#FFF3CF",granntak:"#B5634B",grannvagg:"#EBDCB0"},
+host:{mark:"#B7B06C",mark2:"#A29A58",bak:"#C39A63",bak2:"#D3B27E",gren:"#6B5444",blad:["#D08A35","#BF5F2E","#DDAA45"],sol:"#FBE0BC",granntak:"#A9583F",grannvagg:"#E6D3A2"},
+};
+function slump(fro) {
+let a = fro;
+return () => { a = (a*16807)%2147483647; return a/2147483647; };
+}
+/* En buske: grenar som solfjäder från en rot, med lövverk och blommor i topparna. */
+function Buske({x, y, w, h, n, fro, gren, blad, blom, blomR, sno, luta}) {
+const r = slump(fro), stam = [], prick = [];
+for (let i=0;i<n;i++) {
+const t = n===1?0.5:i/(n-1), tx = x+(t-0.5)*w+(r()-0.5)*w*0.12+(luta||0), ty = y-h*(0.62+0.38*Math.sin(Math.PI*(0.15+0.7*t)))*(0.86+r()*0.14);
+const cx = x+(t-0.5)*w*0.35, cy = y-h*0.5;
+stam.push(`M${(x+(t-0.5)*w*0.16).toFixed(1)},${y} Q${cx.toFixed(1)},${cy.toFixed(1)} ${tx.toFixed(1)},${ty.toFixed(1)}`);
+for (let k=1;k<=7;k++) {
+const q = 0.3+k*0.1, px = (1-q)*(1-q)*x+2*q*(1-q)*cx+q*q*tx, py = (1-q)*(1-q)*y+2*q*(1-q)*cy+q*q*ty;
+prick.push([px+(r()-0.5)*w*0.2, py+(r()-0.5)*h*0.13, r(), r()]);
+}
+}
+return (
+<g>
+<path d={stam.join(" ")} fill="none" stroke={gren} strokeWidth="1.5" strokeLinecap="round"/>
+{sno&&<path d={stam.join(" ")} fill="none" stroke="#fff" strokeWidth="0.9" strokeLinecap="round" transform="translate(-.7,-1)" opacity=".9"/>}
+{blad&&prick.map((p,i)=><ellipse key={i} cx={p[0].toFixed(1)} cy={p[1].toFixed(1)} rx={(3.2+p[2]*3.4).toFixed(1)} ry={(2.6+p[3]*2.6).toFixed(1)} fill={blad[Math.floor(p[2]*blad.length)]}/>)}
+{blom&&prick.filter((p,i)=>i%2===0||p[3]>0.72).map((p,i)=><circle key={i} cx={(p[0]+p[3]*3-1.5).toFixed(1)} cy={(p[1]-1).toFixed(1)} r={(blomR*(0.75+p[2]*0.5)).toFixed(1)} fill={blom[Math.floor(p[3]*blom.length)]}/>)}
+</g>
+);
+}
+function Lykta({x, y}) {
+return (
+<g>
+<ellipse cx={x} cy={y+1} rx="21" ry="6" fill={SCEN.sken} opacity=".38"/>
+<circle cx={x} cy={y-8} r="17" fill="url(#frsken)"/>
+<path d={`M${x-3.5},${y-15.5} Q${x},${y-22} ${x+3.5},${y-15.5}`} fill="none" stroke={SCEN.jarn} strokeWidth="1"/>
+<path d={`M${x-6},${y-12.5} L${x},${y-17} L${x+6},${y-12.5} Z`} fill={SCEN.jarn}/>
+<rect x={x-4.6} y={y-12.5} width="9.2" height="11" fill={SCEN.ljus} stroke={SCEN.jarn} strokeWidth="1.3"/>
+<path d={`M${x},${y-9.5} q2.4,3.6 0,6 q-2.4,-2.4 0,-6`} fill="#F08A2C"/>
+<rect x={x-6} y={y-2} width="12" height="2.4" fill={SCEN.jarn}/>
+</g>
+);
+}
+const LYKTOR = [[330,222],[208,226],[238,231],[352,230],[178,229]];
+const Friggan = React.memo(function Friggan({tid, pass}) {
+const S = SCEN[tid], vinter = tid==="vinter", sommar = tid==="sommar", host = tid==="host";
+const lampa = pass>=1, fonster = pass>=2, lyktor = LYKTOR.slice(0, Math.max(0, pass-2));
+const ribbor = []; for (let x=199;x<340;x+=7.4) ribbor.push(x);
+const sida = []; for (let i=1;i<9;i++) sida.push(i/9);
+const bakgran = []; { const r=slump(77); for (let x=-420;x<820;x+=26) bakgran.push([x+r()*14, 20+r()*26, 17+r()*13]); }
+return (
+<svg viewBox="0 0 390 262" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false" style={{display:"block",width:"100%",height:"100%",overflow:"visible"}}>
+<defs>
+<radialGradient id="frsken"><stop offset="0" stopColor={SCEN.sken} stopOpacity=".75"/><stop offset=".45" stopColor={SCEN.sken} stopOpacity=".25"/><stop offset="1" stopColor={SCEN.sken} stopOpacity="0"/></radialGradient>
+<linearGradient id="frsol" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={S.sol} stopOpacity="0"/><stop offset="1" stopColor={S.sol} stopOpacity=".95"/></linearGradient>
+<linearGradient id="frruta" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#FFE9B0"/><stop offset="1" stopColor="#FFC257"/></linearGradient>
+</defs>
+<rect x="-600" y="60" width="1600" height="120" fill="url(#frsol)"/>
+{/* skogsbryn och grannhus */}
+{bakgran.map((b,i)=><ellipse key={i} cx={b[0]} cy={172-b[1]*0.35} rx={b[2]} ry={b[1]} fill={i%2?S.bak:S.bak2} opacity=".75"/>)}
+<g>
+<path d="M22,170 V138 L58,116 L112,138 V170 Z" fill={S.grannvagg}/>
+<path d="M14,141 L56,111 L118,111 L132,141 Z" fill={S.granntak}/>
+<rect x="88" y="99" width="11" height="15" fill={vinter?"#8D8279":"#8A6A55"}/>
+{vinter&&<rect x="86.5" y="96.5" width="14" height="4" rx="2" fill="#fff"/>}
+<rect x="48" y="147" width="11" height="13" fill={SCEN.ruta} opacity=".55"/><rect x="82" y="147" width="11" height="13" fill={SCEN.ruta} opacity=".55"/>
+</g>
+{/* mark */}
+<path d="M-600,176 Q-200,160 90,170 T400,168 T1000,170 V270 H-600 Z" fill={S.mark2}/>
+<path d="M-600,206 Q-100,188 120,200 T420,202 T1000,196 V270 H-600 Z" fill={S.mark}/>
+{/* björken */}
+<g transform="translate(6.5 40.8) scale(.8)">
+<path d="M36,204 Q39,150 34,84" fill="none" stroke={vinter?"#F7F4EE":"#EFE9DC"} strokeWidth="6" strokeLinecap="round"/>
+<path d="M34,190h4M37,172h-4M34,158h5M36,139h-4M34,122h4M35,106h-4" stroke="#6C625A" strokeWidth="1.5"/>
+<path d="M36,130 Q24,108 8,104 M36,118 Q50,98 68,96 M35,104 Q26,88 14,80 M35,98 Q44,82 58,76 M34,88 Q34,72 40,60 M8,104 q-6,8 -8,18 M68,96 q6,8 7,20 M58,76 q8,6 11,14 M14,80 q-8,6 -10,14" fill="none" stroke={S.gren} strokeWidth="1.6" strokeLinecap="round"/>
+{S.blad&&(()=>{const r=slump(tid==="var"?31:19);const n=tid==="var"?70:tid==="sommar"?150:85;return Array.from({length:n},(_,i)=>{const a=r()*6.283,q=Math.sqrt(r()),x=36+Math.cos(a)*q*44,y=94+Math.sin(a)*q*34;return <ellipse key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} rx={(2.4+r()*3.4).toFixed(1)} ry={(2.2+r()*2.8).toFixed(1)} fill={S.blad[Math.floor(r()*3)]} opacity=".92"/>;});})()}
+</g>
+{/* syrenen bakom högra hörnet */}
+<Buske x={356} y={208} w={74} h={122} n={9} fro={5} gren={S.gren} blad={S.blad} blom={sommar?SCEN.syren:null} blomR={4.6} sno={vinter}/>
+{/* sidovägg */}
+<path d="M192,88 L192,206 L122,196 L122,119 Z" fill={SCEN.vaggSida}/>
+{sida.map((t,i)=><line key={i} x1={122+70*t} y1={119-31*t} x2={122+70*t} y2={196+10*t} stroke={SCEN.ribbaSida} strokeWidth="1.5"/>)}
+{/* framsida */}
+<path d="M192,88 H342 V204 L192,206 Z" fill={SCEN.vagg}/>
+{ribbor.map(x=><line key={x} x1={x} y1="90" x2={x} y2="205" stroke={SCEN.ribba} strokeWidth="1.3"/>)}
+<path d="M192,92 H342 V99 H192 Z" fill={SCEN.skugga} opacity=".35"/>
+<path d="M192,206 L342,204 L342,208 L192,210 L122,199 L122,196 Z" fill={SCEN.jarn} opacity={vinter?".25":".45"}/>
+{/* tak och vindskivor */}
+<path d="M186,78 L110,111 L114,113 L188,81 L352,83 L350,79 Z" fill={SCEN.tak}/>
+<path d="M188,80 L112,112 L112,122 L188,92 Z" fill={SCEN.foderSkugga}/>
+<path d="M187,80 L353,82 L353,94 L187,92 Z" fill={SCEN.foder}/>
+{vinter&&<g>
+<path d="M108,114 Q106,105 116,101 L180,71 Q188,66 200,67 Q240,64 280,67 Q320,65 348,69 Q359,71 357,82 Q352,88 346,83 Q338,87 330,83 Q318,88 306,83 Q290,86 276,83 Q262,89 250,83 Q230,86 214,82 Q200,87 189,82 L122,111 Q114,118 108,114 Z" fill="#fff"/>
+<path d="M112,112 L186,79 Q194,75 206,76 L352,78 Q352,86 346,83 Q338,87 330,83 Q318,88 306,83 Q290,86 276,83 Q262,89 250,83 Q230,86 214,82 Q200,87 189,82 L122,111 Z" fill="#D9E8EF" opacity=".75"/>
+<path d="M214,83 l2,11 l2,-11 M262,85 l1.8,13 l2,-13 M300,83 l1.6,9 l1.8,-9 M150,99 l1.6,9 l1.6,-10" fill="#EAF5FA"/>
+</g>}
+{/* dörr */}
+<rect x="277" y="116" width="42" height="89" fill={SCEN.vagg}/>
+{[283,290,297,304,311].map(x=><line key={x} x1={x} y1="118" x2={x} y2="204" stroke={SCEN.ribba} strokeWidth="1.3"/>)}
+<rect x="271" y="114" width="7" height="92" fill={SCEN.foder}/><rect x="318" y="114" width="7" height="91" fill={SCEN.foder}/>
+<path d="M266,108 H330 L327,116 H269 Z" fill={SCEN.foder}/>
+<path d="M283,152 q5,6 0,13" fill="none" stroke={SCEN.jarn} strokeWidth="2" strokeLinecap="round"/><path d="M279,143 h9 M279,176 h8" stroke="#8B8F8E" strokeWidth="2"/>
+{/* fönster */}
+{fonster&&<circle cx="238" cy="136" r="54" fill="url(#frsken)"/>}
+<path d="M214,108 H262 L259,115 H217 Z" fill={SCEN.foder}/>
+<rect x="218" y="114" width="40" height="50" fill={SCEN.foder}/>
+<rect x="225" y="120" width="26" height="37" fill={fonster?"url(#frruta)":SCEN.ruta}/>
+{fonster
+?<g><path d="M233.6,149.5 L232.6,144.6 Q232.4,141.8 235.2,141.8 H240.8 Q243.6,141.8 243.4,144.6 L242.4,149.5" fill="none" stroke="#7A4A1C" strokeWidth="2.2" strokeLinejoin="round"/><path d="M232.2,157 A7,7 0 1 1 243.8,157 Z" fill="#7A4A1C"/></g>
+:<path d="M228,150 L245,122 h4 L230,154 Z" fill="#fff" opacity=".1"/>}
+{vinter&&<path d="M216,115 Q214,105 222,105 Q238,102 254,105 Q262,105 260,115 Z M268,109 Q268,102 278,103 Q298,100 318,103 Q329,102 328,109 Z M225,157 h26 v-3 q-7,-3 -13,-1 q-7,-3 -13,0 Z" fill="#fff"/>}
+{/* klotlampan */}
+{lampa&&<circle cx="206" cy="126" r="27" fill="url(#frsken)"/>}
+<rect x="203" y="123" width="4" height="6" fill={SCEN.jarn}/>
+<circle cx="207" cy="126" r="7" fill={lampa?"#FFF1C4":SCEN.lampaAv} stroke={lampa?SCEN.sken:SCEN.foderSkugga} strokeWidth={lampa?2:1}/>
+{/* spaljé och ros */}
+<path d="M199,172 l18,19 M209,170 l20,21 M221,170 l20,21 M233,170 l20,21 M245,170 l16,17 M199,190 l18,-20 M209,192 l20,-22 M221,192 l20,-22 M233,192 l20,-22 M245,191 l16,-18" stroke={SCEN.foder} strokeWidth="1.9"/>
+<Buske x={226} y={208} w={56} h={50} n={6} fro={23} gren={host?"#7A5A3C":S.gren} blad={S.blad} blom={sommar?SCEN.rosor:host||vinter?[SCEN.nypon]:null} blomR={sommar?3.5:1.3} sno={vinter}/>
+{/* den stora klätterrosen vid gaveln */}
+<Buske x={146} y={212} w={78} h={104} n={9} fro={11} gren={host?"#7A5A3C":S.gren} blad={S.blad} blom={sommar?SCEN.rosor:host||vinter?[SCEN.nypon]:null} blomR={sommar?4:1.4} sno={vinter} luta={-4}/>
+{/* rabatt och detaljer i gräset */}
+{tid==="var"&&[[60,226],[68,230],[76,225],[84,231],[92,227],[286,226],[296,230],[306,226]].map((p,i)=><g key={i}><path d={`M${p[0]},${p[1]} v-9`} stroke="#5E8F4A" strokeWidth="1.6"/><circle cx={p[0]} cy={p[1]-11} r="3.2" fill={i%2?"#F4C542":"#FBF8F1"}/><circle cx={p[0]} cy={p[1]-11} r="1.3" fill="#E89B2C"/></g>)}
+{sommar&&[[52,222],[64,232],[80,224],[98,233],[288,228],[300,234]].map((p,i)=><g key={i}><circle cx={p[0]} cy={p[1]} r="2.8" fill="#FBF8F1"/><circle cx={p[0]} cy={p[1]} r="1.2" fill="#F4C542"/></g>)}
+{host&&(()=>{const r=slump(41);return Array.from({length:34},(_,i)=><ellipse key={i} cx={(10+r()*370).toFixed(1)} cy={(213+r()*34).toFixed(1)} rx="3.2" ry="1.7" fill={S.blad[i%3]} transform=""/>);})()}
+{vinter&&<g>
+<path d="M112,212 Q130,200 158,205 Q190,199 220,206 Q250,201 270,207 L270,216 H112 Z" fill="#fff"/><path d="M322,209 Q345,199 392,207 V218 H322 Z" fill="#fff"/>
+{(()=>{const r=slump(90);return Array.from({length:44},(_,i)=><circle key={i} cx={(-300+r()*990).toFixed(0)} cy={(20+r()*170).toFixed(0)} r={(1+r()*1.3).toFixed(1)} fill="#fff" opacity=".9"/>);})()}
+</g>}
+{lyktor.map((p,i)=><Lykta key={i} x={p[0]} y={p[1]}/>)}
+</svg>
+);
+});
 
 /* ── ÅRSPLAN – PROGRAMDATA ── */
 const PROGRAM_PLAN = [
@@ -186,14 +359,14 @@ function currentWeek() { return isoWeek(new Date()); }
 function weekLabel(key) { return key ? "v." + Number(key.split("-W")[1]) : ""; }
 
 
-function passColor(type) {
-if (type==="Övergång") return {bg:C.surfaceAlt,border:C.border,text:C.muted};
-if (type==="Press")   return {bg:C.press,border:C.pressBorder,text:C.pressText};
-if (type==="ABC")     return {bg:C.abc,border:C.abcBorder,text:C.abcText};
-if (type==="WW")      return {bg:C.ww,border:C.wwBorder,text:C.wwText};
-if (type==="Annat")   return {bg:C.other,border:C.otherBorder,text:C.otherText};
-if (type==="Giant")   return {bg:C.giant,border:C.giantBorder,text:C.giantText};
-return {bg:C.surface,border:C.border,text:C.text};
+const PASS_DOT = {ABC:C.abc, Press:C.press, Giant:C.giant, WW:C.ww, Annat:C.other};
+const PROG_TYPE = {abc:"ABC", press:"Press", ww:"WW", other:"Annat"};
+const passColor = type => PASS_DOT[type] || C.border2;
+function Dot({color, size}) {
+return <span aria-hidden="true" style={{display:"inline-block",flexShrink:0,width:size||10,height:size||10,borderRadius:"50%",background:color}}/>;
+}
+function TypeTag({type, big}) {
+return <span style={{display:"inline-flex",alignItems:"center",gap:8,fontWeight:600,fontSize:big?FS.big:FS.title,letterSpacing:big?"-0.02em":"-0.01em",color:C.text}}><Dot color={passColor(type)} size={big?13:10}/>{type}</span>;
 }
 
 function formatDate(d) {
@@ -823,19 +996,23 @@ const HABITS = [
 ];
 
 const IS = {
-background:C.surface,border:`1px solid ${C.border}`,color:C.text,
-padding:"8px 10px",borderRadius:6,
-fontFamily:F.body,fontSize:FS.lead,
+background:C.surface,border:`1.5px solid ${C.border}`,color:C.text,
+padding:"10px 12px",borderRadius:12,minHeight:48,
+fontFamily:F.body,fontSize:"16px",
 width:"100%",outline:"none",
 WebkitAppearance:"none",touchAction:"manipulation",
 };
+/* Siffrorna som fylls i under och efter ett pass: stora nog att läsa på avstånd. */
+const STOR = {...IS,fontSize:"28px",fontWeight:600,letterSpacing:"-0.02em",minHeight:66,padding:"10px 16px",borderRadius:14,fontVariantNumeric:"tabular-nums"};
 
-const labelStyle = {fontSize:FS.small,letterSpacing:"0.12em",textTransform:"uppercase",color:C.muted,fontWeight:600};
+const labelStyle = {fontSize:FS.small,color:C.accentMid,fontWeight:600};
+const primary = {border:"none",borderRadius:999,background:C.accent,color:C.onAccent,padding:"12px 20px",fontFamily:"inherit",fontSize:FS.small,fontWeight:600,minHeight:46,cursor:"pointer",touchAction:"manipulation"};
+const quiet = {border:"none",borderRadius:999,background:C.surfaceAlt,color:C.text,padding:"10px 18px",fontFamily:"inherit",fontSize:FS.small,fontWeight:500,minHeight:44,cursor:"pointer",touchAction:"manipulation"};
 
 function Row({label,children}) {
 return (
 <div>
-<label style={{display:"block",fontSize:FS.small,letterSpacing:"0.12em",textTransform:"uppercase",color:C.muted,marginBottom:7,fontWeight:600}}>{label}</label>
+<label style={{display:"block",fontSize:FS.small,color:C.accentMid,marginBottom:8,fontWeight:600}}>{label}</label>
 {children}
 </div>
 );
@@ -844,7 +1021,7 @@ return (
 function Stat({label,val}) {
 return (
 <div>
-<div style={{fontSize:FS.micro,letterSpacing:"0.1em",textTransform:"uppercase",color:C.faint}}>{label}</div>
+<div style={{fontSize:FS.micro,color:C.faint}}>{label}</div>
 <div style={{fontSize:FS.lead,color:C.muted,fontWeight:500}}>{val}</div>
 </div>
 );
@@ -857,28 +1034,22 @@ return (
 style={{width:"100%",accentColor:accent,cursor:"pointer"}} />
 <div style={{display:"flex",justifyContent:"space-between",marginTop:4}}>
 {labels.map((l,i)=>(
-<span key={i} style={{fontSize:FS.small,color:value===i+1?accent:C.faint,letterSpacing:"0.08em",fontWeight:value===i+1?600:400}}>{l}</span>
+<span key={i} style={{fontSize:FS.small,color:value===i+1?accent:C.faint,fontWeight:value===i+1?600:400}}>{l}</span>
 ))}
 </div>
 </div>
 );
 }
 
-function typeBadge(type) {
-const col=passColor(type);
-return {fontSize:FS.body,fontFamily:F.head,fontWeight:700,
-background:col.bg,color:col.text,border:`1px solid ${col.border}`,padding:"3px 10px",borderRadius:5};
-}
-
 /* ── CHART BLOCK ── */
 function ChartBlock({title,data,color,max,target,targetLabel,lowerIsBetter}) {
 const isDesktop = useIsDesktop();
 /* Storlekar per plattform – SVG skalas ned på mobil, upp på desktop */
-const FS = isDesktop
+const MT = isDesktop
 ? {val:12, date:11, dot:4, stroke:2, padT:30, padB:34, padL:42, padR:52, h:190}
-: {val:19, date:18, dot:6, stroke:2.8, padT:44, padB:52, padL:58, padR:74, h:255};
-const W=720, H=FS.h;
-const PADL=FS.padL, PADR=FS.padR, PADT=FS.padT, PADB=FS.padB;
+: {val:29, date:27, dot:7, stroke:3.2, padT:52, padB:62, padL:34, padR:110, h:320};
+const W=720, H=MT.h;
+const PADL=MT.padL, PADR=MT.padR, PADT=MT.padT, PADB=MT.padB;
 const iw=W-PADL-PADR, ih=H-PADT-PADB;
 const n=data.length;
 const dataMax=Math.max(...data.map(d=>d.val), max||0, 1);
@@ -888,8 +1059,8 @@ const path=data.map((d,i)=>`${i===0?"M":"L"}${xs(i).toFixed(1)},${ys(d.val).toFi
 const ty=target!=null?ys(target):null;
 const gid=`cg${title.replace(/[^a-zA-Z0-9]/g,"").slice(0,12)}`;
 return (
-<div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:12,padding:"16px 18px 12px",boxShadow:`0 1px 3px ${C.shadow}`}}>
-<h3 style={{fontFamily:F.head,fontSize:FS.body,letterSpacing:"0.1em",textTransform:"uppercase",color:C.muted,marginBottom:10,lineHeight:1.5}}>{title}</h3>
+<div style={{background:C.surface,border:"none",borderRadius:18,padding:"16px 18px 12px"}}>
+<h3 style={{fontSize:FS.lead,color:C.text,fontWeight:600,marginBottom:10,lineHeight:1.4}}>{title}</h3>
 <svg viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:"auto",display:"block"}}>
 <defs>
 <linearGradient id={gid} x1="0" y1="0" x2="0" y2="1">
@@ -903,26 +1074,26 @@ stroke={C.border} strokeWidth={f===0?1:0.6} strokeDasharray={f===0?"":"3 4"}/>
 ))}
 {ty!=null&&<>
 <line x1={PADL} y1={ty} x2={W-PADR} y2={ty} stroke={color} strokeWidth={1.2} strokeDasharray="5 4" opacity={0.55}/>
-<text x={W-PADR+6} y={ty+FS.date*0.35} fontSize={FS.date} fill={color} opacity={0.7} fontFamily={F.body}>{targetLabel||"mål"}</text>
+<text x={W-PADR+6} y={ty+MT.date*0.35} fontSize={MT.date} fill={C.muted} fontFamily={F.body}>{targetLabel||"mål"}</text>
 </>}
 {n>1&&<path d={`${path} L${xs(n-1).toFixed(1)},${ys(0)} L${xs(0).toFixed(1)},${ys(0)} Z`} fill={`url(#${gid})`}/>}
-{n>1&&<path d={path} fill="none" stroke={color} strokeWidth={FS.stroke} strokeLinejoin="round" strokeLinecap="round"/>}
+{n>1&&<path d={path} fill="none" stroke={color} strokeWidth={MT.stroke} strokeLinejoin="round" strokeLinecap="round"/>}
 {(()=>{
 /* Hur många datumetiketter får plats? Ungefär en per 105 viewBox-enheter
    på mobil, tätare på desktop. Visa alltid första och sista. */
-const perLabel = isDesktop ? 78 : 118;
+const perLabel = isDesktop ? 78 : 200;
 const maxLabels = Math.max(2, Math.floor((W-PADL-PADR)/perLabel));
 const step = n<=maxLabels ? 1 : Math.ceil(n/maxLabels);
 const showLabel = i => n<=2 || i===0 || i===n-1 || (i%step===0 && i<n-Math.ceil(step*0.6));
 return data.map((d,i)=>(
 <g key={i}>
-<circle cx={xs(i)} cy={ys(d.val)} r={FS.dot} fill={C.surface} stroke={color} strokeWidth={FS.stroke}/>
-<text x={xs(i)} y={ys(d.val)-FS.dot-6} textAnchor="middle" fontSize={FS.val} fill={color}
-fontFamily={F.head} fontWeight="800">{d.val}</text>
+<circle cx={xs(i)} cy={ys(d.val)} r={MT.dot} fill={C.surface} stroke={color} strokeWidth={MT.stroke}/>
+<text x={xs(i)} y={ys(d.val)-MT.dot-6} textAnchor="middle" fontSize={MT.val} fill={C.text}
+fontFamily={F.head} fontWeight="650">{d.val}</text>
 {showLabel(i)&&(
-<text x={xs(i)} y={H-FS.padB*0.28}
+<text x={xs(i)} y={H-MT.padB*0.28}
 textAnchor={n>1&&i===0?"start":n>1&&i===n-1?"end":"middle"}
-fontSize={FS.date} fill={C.muted} fontFamily={F.body}>{d.label}</text>
+fontSize={MT.date} fill={C.muted} fontFamily={F.body}>{d.label}</text>
 )}
 </g>
 ));
@@ -934,7 +1105,7 @@ fontSize={FS.date} fill={C.muted} fontFamily={F.body}>{d.label}</text>
 
 function Empty({text}) {
 return (
-<div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"20px 16px",textAlign:"center"}}>
+<div style={{background:C.surface,border:"none",borderRadius:18,padding:"20px 16px",textAlign:"center"}}>
 <p style={{fontSize:FS.body,color:C.faint}}>{text}</p>
 </div>
 );
@@ -962,10 +1133,10 @@ setSaving(false); setEditing(false);
 const lines = live ? live.text.split("\n").map(x=>x.trim()).filter(Boolean) : [];
 
 return (
-<div style={{background:C.surface,border:`1px solid ${live?C.accentMid:C.border}`,borderRadius:10,padding:"14px 16px",boxShadow:`0 1px 3px ${C.shadow}`}}>
+<div style={{background:C.surface,borderRadius:20,padding:"16px 18px"}}>
 <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:8,gap:8}}>
-<div style={{...labelStyle,color:live?C.accent:C.muted}}>Veckans pass</div>
-<div style={{fontSize:FS.micro,color:C.faint,letterSpacing:"0.06em"}}>{weekLabel(wk)}</div>
+<h2 style={{fontSize:FS.title,fontWeight:650,letterSpacing:"-0.01em",color:C.text}}>Veckans pass</h2>
+<div style={{fontSize:FS.micro,color:C.faint}}>{weekLabel(wk)}</div>
 </div>
 
 {editing?(
@@ -974,29 +1145,27 @@ return (
 placeholder={"Tis: ABC 20 kg · 18 set @ 1:40\nTor: Press · 7 clean + 3 press @ 24 kg\nLör: ABC 24 kg · 19 set @ 1:35"}
 style={{...IS,fontSize:"16px",resize:"vertical",lineHeight:1.6}}/>
 <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
-<button onClick={save} disabled={saving} style={{background:C.accent,border:"none",color:"#fff",padding:"9px 18px",borderRadius:7,cursor:"pointer",fontFamily:F.head,fontWeight:700,fontSize:FS.lead,touchAction:"manipulation"}}>{saving?"Sparar…":"Spara"}</button>
-<button onClick={()=>setEditing(false)} style={{background:"transparent",border:`1px solid ${C.border2}`,color:C.muted,padding:"9px 16px",borderRadius:7,cursor:"pointer",fontFamily:"inherit",fontSize:FS.body,touchAction:"manipulation"}}>Avbryt</button>
+<button onClick={save} disabled={saving} style={primary}>{saving?"Sparar…":"Spara"}</button>
+<button onClick={()=>setEditing(false)} style={quiet}>Avbryt</button>
 <span style={{fontSize:FS.micro,color:C.faint}}>Tom text tar bort planen</span>
 </div>
 </div>
 ):live?(
 <div>
-<div style={{display:"flex",flexDirection:"column",gap:5}}>
+<div>
 {lines.map((ln,i)=>{
 const m = ln.match(/^([^:]{1,16}):\s*(.+)$/);
 return (
-<div key={i} style={{display:"flex",gap:7,alignItems:"baseline",fontSize:FS.body,lineHeight:1.55}}>
-<span style={{color:C.accentMid,fontSize:FS.micro}}>▪</span>
-{m
-  ? <span><strong style={{color:C.accent}}>{m[1]}</strong> <span style={{color:C.text}}>{m[2]}</span></span>
-  : <span style={{color:C.text}}>{ln}</span>}
+<div key={i} style={{padding:"10px 0",borderTop:i?`1px solid ${C.border}`:"none",fontSize:m?FS.lead:FS.body,lineHeight:1.4}}>
+{m&&<div style={{fontSize:FS.small,fontWeight:600,color:C.accentMid,marginBottom:2}}>{m[1]}</div>}
+<div style={{color:m?C.text:C.muted}}>{m?m[2]:ln}</div>
 </div>
 );
 })}
 </div>
 <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:11,gap:8}}>
 <span style={{fontSize:FS.micro,color:C.faint}}>skriven {formatDate(live.updated)}</span>
-<button onClick={openEditor} style={{background:"transparent",border:`1px solid ${C.border2}`,color:C.muted,padding:"5px 12px",borderRadius:6,cursor:"pointer",fontSize:FS.small,fontFamily:"inherit",touchAction:"manipulation"}}>Ändra</button>
+<button onClick={openEditor} style={quiet}>Ändra</button>
 </div>
 </div>
 ):(
@@ -1004,7 +1173,7 @@ return (
 <p style={{fontSize:FS.body,color:C.faint,lineHeight:1.7,margin:"2px 0 11px"}}>
 Ingen plan för {weekLabel(wk)} än. Summera förra veckan i Claude-chatten och låt planen landa här – eller skriv den själv.
 </p>
-<button onClick={openEditor} style={{background:"transparent",border:`1px solid ${C.accentMid}`,color:C.accent,padding:"8px 16px",borderRadius:7,cursor:"pointer",fontFamily:F.head,fontWeight:700,fontSize:FS.lead,touchAction:"manipulation"}}>Skriv veckans plan</button>
+<button onClick={openEditor} style={primary}>Skriv veckans plan</button>
 </div>
 )}
 </div>
@@ -1013,18 +1182,17 @@ Ingen plan för {weekLabel(wk)} än. Summera förra veckan i Claude-chatten och 
 
 function ProgramModal({prog, onClose}) {
 if (!prog) return null;
-const col = passColor(prog.color==="abc"?"ABC":prog.color==="press"?"Press":prog.color==="ww"?"WW":prog.color==="other"?"Annat":"");
 const rowStyle = {display:"flex",flexDirection:"column",gap:3,paddingBottom:10,borderBottom:`1px solid ${C.border}`,marginBottom:10};
-const lbl = {fontSize:FS.micro,letterSpacing:"0.1em",textTransform:"uppercase",color:C.faint,fontWeight:600,marginBottom:2};
+const lbl = {fontSize:FS.micro,color:C.faint,fontWeight:600,marginBottom:2};
 const val = {fontSize:FS.body,color:C.text,lineHeight:1.6};
 return (
-<div onClick={onClose} style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(58,32,16,0.5)",zIndex:1000,display:"flex",alignItems:"flex-end",justifyContent:"center"}}>
-<div onClick={e=>e.stopPropagation()} style={{background:C.surface,borderRadius:"14px 14px 0 0",padding:"22px 20px 48px",width:"100%",maxWidth:680,maxHeight:"88vh",overflowY:"auto",boxShadow:"0 -8px 40px rgba(0,0,0,0.2)"}}>
+<div onClick={onClose} style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:C.scrim,zIndex:1000,display:"flex",alignItems:"flex-end",justifyContent:"center"}}>
+<div onClick={e=>e.stopPropagation()} style={{background:C.surface,borderRadius:"26px 26px 0 0",padding:"22px 20px 48px",width:"100%",maxWidth:680,maxHeight:"88vh",overflowY:"auto",boxShadow:`0 -8px 40px ${C.shadow}`}}>
 <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16}}>
 <div>
 <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:4}}>
-<span style={{fontSize:FS.big}}>{prog.icon}</span>
-<span style={{fontFamily:F.head,fontWeight:800,fontSize:FS.title,background:col.bg,color:col.text,border:`1px solid ${col.border}`,padding:"3px 12px",borderRadius:6}}>{prog.label}</span>
+<Dot color={passColor(PROG_TYPE[prog.color])} size={13}/>
+<span style={{fontWeight:650,fontSize:FS.big,letterSpacing:"-0.02em"}}>{prog.label.replace(/^\W+/,"")}</span>
 </div>
 <div style={{fontSize:FS.body,color:C.muted,marginTop:2}}>{prog.fullName}{prog.author?" · "+prog.author:""}</div>
 <div style={{fontSize:FS.small,color:C.accent,fontWeight:600,marginTop:2}}>{prog.period}</div>
@@ -1033,11 +1201,11 @@ return (
 <button onClick={onClose} style={{background:"transparent",border:"none",color:C.faint,cursor:"pointer",fontSize:FS.big,padding:0,touchAction:"manipulation"}}>✕</button>
 </div>
 
-<div style={{background:col.bg,border:`1px solid ${col.border}`,borderRadius:8,padding:"10px 14px",marginBottom:16}}>
+<div style={{background:C.surfaceAlt,borderRadius:16,padding:"10px 14px",marginBottom:16}}>
 <div style={{display:"flex",gap:16,flexWrap:"wrap"}}>
-<div><div style={lbl}>Varaktighet</div><div style={{...val,color:col.text,fontWeight:600}}>{prog.duration}</div></div>
-<div><div style={lbl}>Vikt</div><div style={{...val,color:col.text,fontWeight:600}}>{prog.weight}</div></div>
-<div><div style={lbl}>Rörelse</div><div style={{...val,color:col.text,fontWeight:600}}>{prog.movement}</div></div>
+<div><div style={lbl}>Varaktighet</div><div style={{...val,fontWeight:600}}>{prog.duration}</div></div>
+<div><div style={lbl}>Vikt</div><div style={{...val,fontWeight:600}}>{prog.weight}</div></div>
+<div><div style={lbl}>Rörelse</div><div style={{...val,fontWeight:600}}>{prog.movement}</div></div>
 </div>
 </div>
 
@@ -1058,12 +1226,12 @@ return (
 <div style={val}>{prog.progression}</div>
 </div>
 {prog.notes&&(
-<div style={{background:C.accentLight,border:`1px solid ${C.accentMid}`,borderRadius:8,padding:"10px 14px"}}>
+<div style={{background:C.accentLight,border:"none",borderRadius:16,padding:"10px 14px"}}>
 <div style={{...lbl,color:C.accentMid}}>Noteringar</div>
 <div style={{fontSize:FS.body,color:C.accent,lineHeight:1.7,marginTop:4}}>{prog.notes}</div>
 </div>
 )}
-<button onClick={onClose} style={{width:"100%",marginTop:16,background:C.accent,border:"none",color:"#fff",padding:"12px",borderRadius:8,cursor:"pointer",fontFamily:F.head,fontWeight:700,fontSize:FS.lead,touchAction:"manipulation"}}>
+<button onClick={onClose} style={{width:"100%",marginTop:16,background:C.accent,border:"none",color:C.onAccent,padding:"12px",borderRadius:999,cursor:"pointer",fontFamily:F.head,fontWeight:600,fontSize:FS.lead,touchAction:"manipulation"}}>
 Stäng
 </button>
 </div>
@@ -1110,7 +1278,7 @@ setTcxResults(results);
 setTcxBusy(false);
 }
 const [localGoals,setLocalGoals]=useState(goals);
-const fieldLbl={display:"block",fontSize:FS.micro,letterSpacing:"0.1em",textTransform:"uppercase",color:C.faint,fontWeight:600,marginBottom:4};
+const fieldLbl={display:"block",fontSize:FS.micro,color:C.faint,fontWeight:600,marginBottom:4};
 const [goalsSaved,setGoalsSaved]=useState(false);
 
 async function handleSaveGoals() {
@@ -1130,7 +1298,7 @@ dbBackup().then(b=>on&&setBackup(b)).catch(e=>on&&setBackupMsg("Kunde inte hämt
 return ()=>{on=false;};
 },[logs,goals]);
 async function handleBackup() {
-const text=JSON.stringify(backup), name=`traningshub-${todayStr()}.json`;
+const text=JSON.stringify(backup), name=`friggan-${todayStr()}.json`;
 const file=new File([text],name,{type:"application/json"});
 if (navigator.maxTouchPoints>1 && navigator.canShare && navigator.canShare({files:[file]})) {
 try { await navigator.share({files:[file]}); return; }
@@ -1157,17 +1325,17 @@ setImportText("");
 setImporting(false);
 }
 
-const cardStyle={background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"16px 18px",boxShadow:`0 1px 3px ${C.shadow}`};
-const btnStyle={background:C.bg,border:`1px solid ${C.border2}`,color:C.muted,padding:"8px 16px",borderRadius:6,cursor:"pointer",fontFamily:"inherit",fontSize:FS.lead,touchAction:"manipulation"};
+const cardStyle={background:C.surface,border:"none",borderRadius:18,padding:"16px 18px"};
+const btnStyle=quiet;
 return (
 <div style={{display:"flex",flexDirection:"column",gap:14}}>
 
-<div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"16px 18px",boxShadow:`0 1px 3px ${C.shadow}`}}>
-<div style={labelStyle}>❤️ Importera pulsdata (TCX)</div>
+<div style={{background:C.surface,border:"none",borderRadius:18,padding:"16px 18px"}}>
+<div style={labelStyle}>Importera pulsdata (TCX)</div>
 <p style={{fontSize:FS.small,color:C.muted,margin:"8px 0 12px",lineHeight:1.7}}>
 Exportera TCX från flow.polar.com och ladda upp här. Flera filer går bra samtidigt – varje fil matchas mot passet med samma datum. På iPhone: välj Bläddra i filväljaren och leta upp filen där.
 </p>
-<label style={{display:"inline-block",background:C.accent,color:"#fff",padding:"9px 18px",borderRadius:7,cursor:"pointer",fontFamily:F.head,fontWeight:700,fontSize:FS.lead,touchAction:"manipulation"}}>
+<label style={{display:"inline-block",background:C.accent,color:C.onAccent,padding:"9px 18px",borderRadius:999,cursor:"pointer",fontFamily:F.head,fontWeight:600,fontSize:FS.lead,touchAction:"manipulation"}}>
 {tcxBusy?"Läser filer…":"Välj TCX-filer"}
 <input type="file" multiple disabled={tcxBusy}
 onChange={e=>{handleTCXFiles(e.target.files); e.target.value="";}}
@@ -1177,21 +1345,21 @@ style={{display:"none"}}/>
 <div style={{marginTop:12,display:"flex",flexDirection:"column",gap:6}}>
 {tcxResults.map((r,i)=>(
 <div key={i} style={{
-background:r.ok?C.okBg:C.errBg,
-border:`1px solid ${r.ok?C.okBorder:C.errBorder}`,
-borderRadius:6,padding:"7px 10px",fontSize:FS.small,lineHeight:1.6}}>
-<div style={{fontWeight:700,color:r.ok?C.ok:C.err}}>{r.ok?"✓":"⚠️"} {r.file}</div>
+background:r.ok?C.accentLight:C.surfaceAlt,
+border:"none",
+borderRadius:10,padding:"7px 10px",fontSize:FS.small,lineHeight:1.6}}>
+<div style={{fontWeight:600,color:r.ok?C.ok:C.err}}>{r.ok?"✓":"⚠️"} {r.file}</div>
 <div style={{color:C.muted,marginTop:1}}>{r.msg}</div>
 {r.ok&&(
-<div style={{marginTop:6,paddingTop:6,borderTop:"1px solid rgba(0,0,0,0.07)",display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
+<div style={{marginTop:6,paddingTop:6,borderTop:`1px solid ${C.border}`,display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
 <span style={{color:C.muted}}>Mätningen startade vid set</span>
 <input type="number" min="1" placeholder="1"
 value={startSets[r.logId]!==undefined?startSets[r.logId]:""}
 onChange={e=>setStartSets({...startSets,[r.logId]:e.target.value})}
 style={{...IS,width:56,padding:"4px 7px",fontSize:FS.small}}/>
 <button onClick={()=>onSetStart(r.logId, startSets[r.logId]||1)} style={{
-background:"transparent",border:`1px solid ${C.border2}`,color:C.muted,
-padding:"4px 10px",borderRadius:5,cursor:"pointer",fontSize:FS.small,fontFamily:"inherit",touchAction:"manipulation",
+background:"transparent",border:"none",color:C.muted,
+padding:"4px 10px",borderRadius:999,cursor:"pointer",fontSize:FS.small,fontFamily:"inherit",touchAction:"manipulation",
 }}>Spara</button>
 <span style={{color:C.faint,fontSize:FS.micro,width:"100%"}}>Lämna tomt om bandet gick från första setet</span>
 </div>
@@ -1202,12 +1370,11 @@ padding:"4px 10px",borderRadius:5,cursor:"pointer",fontSize:FS.small,fontFamily:
 )}
 </div>
 
-<div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"16px 18px",boxShadow:`0 1px 3px ${C.shadow}`}}>
+<div style={{background:C.surface,border:"none",borderRadius:18,padding:"16px 18px"}}>
 <div style={labelStyle}>Årsplan & Programmål</div>
 <p style={{fontSize:FS.small,color:C.muted,margin:"8px 0 14px",lineHeight:1.7}}>Den levande planen. Allt här går att skriva om – av dig eller av Claude-chatten – och det som står här är det appen visar. Status syns som parentes på förstasidan.</p>
 {PROGRAM_PLAN.map((base,i)=>{
 const prog=mergeProgram(base,localGoals);
-const col=passColor(prog.color==="abc"?"ABC":prog.color==="press"?"Press":prog.color==="ww"?"WW":prog.color==="other"?"Annat":prog.color==="Giant"?"Giant":"");
 const [open,setOpen]=React.useState(false);
 const pgKey="prog_"+prog.id;
 const pgGoals={
@@ -1219,65 +1386,65 @@ function updatePgGoal(field,val){
 setLocalGoals(prev=>({...prev,[pgKey]:{...(prev[pgKey]||{}),...pgGoals,[field]:val}}));
 }
 return (
-<div key={i} style={{marginBottom:8,border:`1px solid ${open?col.border:C.border}`,borderRadius:8,overflow:"hidden"}}>
+<div key={i} style={{marginBottom:8,borderRadius:16,overflow:"hidden"}}>
 <button onClick={()=>setOpen(!open)} style={{
-width:"100%",background:open?col.bg:C.bg,border:"none",
+width:"100%",background:C.surfaceAlt,border:"none",color:C.text,fontFamily:"inherit",
 padding:"10px 14px",cursor:"pointer",touchAction:"manipulation",
 display:"flex",justifyContent:"space-between",alignItems:"center",
 }}>
 <div style={{display:"flex",gap:8,alignItems:"center"}}>
-<span style={{fontSize:FS.title}}>{prog.icon}</span>
+<Dot color={passColor(PROG_TYPE[prog.color])}/>
 <div style={{textAlign:"left"}}>
-<div style={{fontSize:FS.body,fontFamily:F.head,fontWeight:700,color:open?col.text:C.text}}>{prog.label} – {prog.period}</div>
+<div style={{fontSize:FS.body,fontFamily:F.head,fontWeight:600,color:C.text}}>{prog.label.replace(/^\W+/,"")} – {prog.period}</div>
 <div style={{fontSize:FS.micro,color:C.faint}}>{prog.duration} · {prog.weight}</div>
 </div>
 </div>
 <span style={{fontSize:FS.body,color:C.faint}}>{open?"▲":"▼"}</span>
 </button>
 {open&&(
-<div style={{padding:"12px 14px",background:col.bg,borderTop:`1px solid ${col.border}`}}>
+<div style={{padding:"12px 14px",background:C.surfaceAlt}}>
 <div style={{display:"flex",flexDirection:"column",gap:10}}>
 <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
 <div style={{flex:"1 1 150px"}}>
 <label style={fieldLbl}>Period</label>
 <input value={pgGoals.period} onChange={e=>updatePgGoal("period",e.target.value)}
-style={{...IS,fontSize:FS.body,background:"rgba(255,255,255,0.6)"}}/>
+style={{...IS,fontSize:FS.body,background:C.surface}}/>
 </div>
 <div style={{flex:"0 1 150px"}}>
 <label style={fieldLbl}>Slutdatum</label>
 <input type="date" value={pgGoals.dateEnd} onChange={e=>updatePgGoal("dateEnd",e.target.value)}
-style={{...IS,fontSize:FS.body,background:"rgba(255,255,255,0.6)"}}/>
+style={{...IS,fontSize:FS.body,background:C.surface}}/>
 </div>
 </div>
 <div>
 <label style={fieldLbl}>Status – visas som parentes</label>
 <input value={pgGoals.status} onChange={e=>updatePgGoal("status",e.target.value)}
-placeholder="t.ex. Nu: 25–26 set på 30 min" style={{...IS,fontSize:FS.body,background:"rgba(255,255,255,0.6)"}}/>
+placeholder="t.ex. Nu: 25–26 set på 30 min" style={{...IS,fontSize:FS.body,background:C.surface}}/>
 </div>
 <div>
 <label style={fieldLbl}>Struktur</label>
 <textarea value={pgGoals.structure} onChange={e=>updatePgGoal("structure",e.target.value)}
-rows={3} style={{...IS,fontSize:FS.body,resize:"vertical",background:"rgba(255,255,255,0.6)"}}/>
+rows={3} style={{...IS,fontSize:FS.body,resize:"vertical",background:C.surface}}/>
 </div>
 <div>
 <label style={fieldLbl}>Startmål</label>
 <textarea value={pgGoals.startGoal} onChange={e=>updatePgGoal("startGoal",e.target.value)}
-rows={2} style={{...IS,fontSize:FS.body,resize:"vertical",background:"rgba(255,255,255,0.6)"}}/>
+rows={2} style={{...IS,fontSize:FS.body,resize:"vertical",background:C.surface}}/>
 </div>
 <div>
-<label style={{...fieldLbl,color:col.text}}>Slutmål 🎯</label>
+<label style={fieldLbl}>Slutmål 🎯</label>
 <textarea value={pgGoals.endGoal} onChange={e=>updatePgGoal("endGoal",e.target.value)}
-rows={2} style={{...IS,fontSize:FS.body,resize:"vertical",background:"rgba(255,255,255,0.6)",fontWeight:600,color:col.text}}/>
+rows={2} style={{...IS,fontSize:FS.body,resize:"vertical",background:C.surface,fontWeight:600}}/>
 </div>
 <div>
 <label style={fieldLbl}>Progression</label>
 <textarea value={pgGoals.progression} onChange={e=>updatePgGoal("progression",e.target.value)}
-rows={3} style={{...IS,fontSize:FS.body,resize:"vertical",background:"rgba(255,255,255,0.6)"}}/>
+rows={3} style={{...IS,fontSize:FS.body,resize:"vertical",background:C.surface}}/>
 </div>
 <div>
 <label style={fieldLbl}>Noteringar</label>
 <textarea value={pgGoals.notes} onChange={e=>updatePgGoal("notes",e.target.value)}
-rows={3} placeholder="Löpande tankar om programmet..." style={{...IS,fontSize:FS.small,resize:"vertical",background:"rgba(255,255,255,0.6)"}}/>
+rows={3} placeholder="Löpande tankar om programmet..." style={{...IS,fontSize:FS.small,resize:"vertical",background:C.surface}}/>
 </div>
 </div>
 </div>
@@ -1285,7 +1452,7 @@ rows={3} placeholder="Löpande tankar om programmet..." style={{...IS,fontSize:F
 </div>
 );
 })}
-<button onClick={handleSaveGoals} style={{background:goalsSaved?C.accentMid:C.accent,border:"none",color:"#fff",padding:"10px 18px",borderRadius:7,cursor:"pointer",fontFamily:F.head,fontWeight:700,fontSize:FS.lead,touchAction:"manipulation",marginTop:10,width:"100%"}}>
+<button onClick={handleSaveGoals} style={{background:goalsSaved?C.accentMid:C.accent,border:"none",color:C.onAccent,padding:"10px 18px",borderRadius:999,cursor:"pointer",fontFamily:F.head,fontWeight:600,fontSize:FS.lead,touchAction:"manipulation",marginTop:10,width:"100%"}}>
 {goalsSaved?"✓ Sparat!":"Spara alla mål"}
 </button>
 </div>
@@ -1293,8 +1460,8 @@ rows={3} placeholder="Löpande tankar om programmet..." style={{...IS,fontSize:F
 <div style={cardStyle}>
 <div style={labelStyle}>Backup</div>
 <p style={{fontSize:FS.body,color:C.muted,margin:"8px 0 12px",lineHeight:1.7}}>{logs.length} pass med pulsdata, veckoplan, årsplan, mål och rutiner i en fil.</p>
-<button onClick={handleBackup} disabled={!backup} style={{background:C.accent,border:"none",color:"#fff",padding:"11px 18px",borderRadius:7,cursor:"pointer",fontFamily:F.head,fontWeight:700,fontSize:FS.lead,touchAction:"manipulation",opacity:backup?1:0.55}}>{backup?"Spara backup":"Förbereder…"}</button>
-{backupMsg&&<p style={{fontSize:FS.body,color:C.red,marginTop:10}}>{backupMsg}</p>}
+<button onClick={handleBackup} disabled={!backup} style={{background:C.accent,border:"none",color:C.onAccent,padding:"11px 18px",borderRadius:999,cursor:"pointer",fontFamily:F.head,fontWeight:600,fontSize:FS.lead,touchAction:"manipulation",opacity:backup?1:0.55}}>{backup?"Spara backup":"Förbereder…"}</button>
+{backupMsg&&<p style={{fontSize:FS.body,color:C.warn,marginTop:10}}>{backupMsg}</p>}
 </div>
 <div style={cardStyle}>
 <div style={labelStyle}>Återställ från backup</div>
@@ -1303,7 +1470,7 @@ rows={3} placeholder="Löpande tankar om programmet..." style={{...IS,fontSize:F
 <input type="file" accept=".json,application/json" disabled={importing} style={{display:"none"}} onChange={async e=>{const f=e.target.files[0]; e.target.value=""; if(f) handleImport(await f.text());}}/>
 </label>
 <textarea value={importText} onChange={e=>setImportText(e.target.value)} placeholder="Klistra in backup-text här" rows={3} style={{...IS,resize:"none",marginBottom:10}}/>
-<button onClick={()=>handleImport(importText)} disabled={!importText.trim()||importing} style={{background:C.accent,border:"none",color:"#fff",padding:"11px 18px",borderRadius:7,cursor:"pointer",fontFamily:F.head,fontWeight:700,fontSize:FS.lead,touchAction:"manipulation",opacity:importText.trim()?1:0.55}}>Återställ data</button>
+<button onClick={()=>handleImport(importText)} disabled={!importText.trim()||importing} style={{background:C.accent,border:"none",color:C.onAccent,padding:"11px 18px",borderRadius:999,cursor:"pointer",fontFamily:F.head,fontWeight:600,fontSize:FS.lead,touchAction:"manipulation",opacity:importText.trim()?1:0.55}}>Återställ data</button>
 {importStatus && <p style={{fontSize:FS.body,color:C.accent,marginTop:10,fontWeight:600}}>{importStatus}</p>}
 </div></div>
 );
@@ -1338,22 +1505,22 @@ function LogCard({l, onSelect, confirmId, setConfirmId, deleteLog}) {
 if (!l) return null;
 const pp=totalPP(l);
 const feeling = l.feeling ?? 2;
-const cardStyle={background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"13px 15px",boxShadow:`0 1px 3px ${C.shadow}`,cursor:"pointer"};
+const cardStyle={background:C.surface,border:"none",borderRadius:18,padding:"13px 15px",cursor:"pointer"};
 return (
 <div style={cardStyle} onClick={()=>onSelect&&onSelect(l)}>
 <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:8}}>
 <div style={{display:"flex",gap:8,alignItems:"center"}}>
-<span style={typeBadge(l.type)}>{l.type}</span>
+<TypeTag type={l.type}/>
 <span style={{fontSize:FS.small,color:C.muted}}>{formatDate(l.date)}{l.startTime?` · ${l.startTime}`:""}</span>
 <span style={{fontSize:FS.lead}}>{FEELINGS[feeling]}</span>
 </div>
 <div style={{display:"flex",alignItems:"center",gap:8}}>
-{pp>0&&<span style={{fontSize:FS.small,color:C.orange,background:C.orangeBg,border:`1px solid ${C.orangeBorder}`,padding:"2px 7px",borderRadius:4}}>PP:{pp}</span>}
+{pp>0&&<span style={{fontSize:FS.small,color:C.warn,background:C.surfaceAlt,border:"none",padding:"2px 7px",borderRadius:10}}>PP:{pp}</span>}
 {String(confirmId)===String(l.id)?(
 <div style={{display:"flex",alignItems:"center",gap:4}}>
 <span style={{fontSize:FS.small,color:C.muted}}>Radera?</span>
-<button onClick={()=>{deleteLog(l.id);setConfirmId(null);}} style={{background:C.errBg,border:`1px solid ${C.errBorder}`,color:C.red,padding:"3px 10px",borderRadius:4,cursor:"pointer",fontSize:FS.small,fontFamily:"inherit",touchAction:"manipulation"}}>Ja</button>
-<button onClick={()=>setConfirmId(null)} style={{background:C.bg,border:`1px solid ${C.border}`,color:C.muted,padding:"3px 10px",borderRadius:4,cursor:"pointer",fontSize:FS.small,fontFamily:"inherit",touchAction:"manipulation"}}>Nej</button>
+<button onClick={()=>{deleteLog(l.id);setConfirmId(null);}} style={{background:C.surfaceAlt,border:"none",color:C.warn,padding:"3px 10px",borderRadius:10,cursor:"pointer",fontSize:FS.small,fontFamily:"inherit",touchAction:"manipulation"}}>Ja</button>
+<button onClick={()=>setConfirmId(null)} style={{background:C.bg,border:"none",color:C.muted,padding:"3px 10px",borderRadius:999,cursor:"pointer",fontSize:FS.small,fontFamily:"inherit",touchAction:"manipulation"}}>Nej</button>
 </div>
 ):(
 <button onClick={()=>setConfirmId(l.id)} style={{background:"transparent",border:"none",color:C.faint,cursor:"pointer",fontSize:FS.lead,padding:"2px 4px",touchAction:"manipulation"}}>✕</button>
@@ -1364,7 +1531,7 @@ return (
 {l.type==="Press"&&!l.pressSets&&l.steges&&(
 <div style={{display:"flex",flexDirection:"column",gap:6}}>
 {l.steges.map((s,i)=>(
-<div key={i} style={{border:`1px solid ${C.border}`,borderRadius:7,padding:"7px 9px",background:C.bg}}>
+<div key={i} style={{border:"none",borderRadius:14,padding:"7px 9px",background:C.bg}}>
 <div style={{fontSize:FS.micro,color:C.faint,fontWeight:600,marginBottom:5}}>Stege {i+1}</div>
 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:4}}>
 {[{d:s.two,reps:2,label:"2r"},{d:s.three,reps:3,label:"3r"},{d:s.five,reps:5,label:"5r"},{d:s.ten||{kg:"16",pp:0,split:""},reps:10,label:"10r"}].map(({d,reps,label})=>{
@@ -1372,9 +1539,9 @@ if(!d) return null;
 const pp2=d.pp||0,clean=reps-pp2,split=d.split,isClean=pp2===0&&!split;
 const summary=repSummary(d,reps);
 return (
-<div key={reps} style={{background:isClean?C.okBg:C.orangeBg,border:`1px solid ${isClean?C.abcBorder:C.orangeBorder}`,borderRadius:4,padding:"3px 7px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+<div key={reps} style={{background:isClean?C.accentLight:C.surfaceAlt,border:"none",borderRadius:10,padding:"3px 7px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
 <span style={{fontSize:FS.micro,color:C.faint}}>{label}</span>
-<span style={{fontSize:FS.small,color:isClean?C.abcText:C.orange,fontWeight:600}}>{summary}</span>
+<span style={{fontSize:FS.small,color:isClean?C.text:C.warn,fontWeight:600}}>{summary}</span>
 </div>
 );
 })}
@@ -1394,7 +1561,7 @@ return (
 </div>
 {l.pauses?.length>0&&(
 <div style={{display:"flex",flexWrap:"wrap",gap:5}}>
-{l.pauses.map((p,i)=><span key={i} style={{fontSize:FS.small,color:C.orange,background:C.orangeBg,border:`1px solid ${C.orangeBorder}`,padding:"2px 8px",borderRadius:4}}>{p.setsLeft} kvar → {p.minutes} min</span>)}
+{l.pauses.map((p,i)=><span key={i} style={{fontSize:FS.small,color:C.warn,background:C.surfaceAlt,border:"none",padding:"2px 8px",borderRadius:10}}>{p.setsLeft} kvar → {p.minutes} min</span>)}
 </div>
 )}
 </div>
@@ -1414,10 +1581,10 @@ return (
 <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
 {["5+5","4+4","3+3","2+2","1+1"].map(step=>(
 <span key={step} style={{
-fontSize:FS.small,padding:"1px 6px",borderRadius:3,
+fontSize:FS.small,padding:"1px 6px",borderRadius:10,
 background:round.includes(step)?C.accentLight:C.bg,
 color:round.includes(step)?C.accent:C.faint,
-border:`1px solid ${round.includes(step)?C.accentMid:C.border}`,
+border:"none",
 }}>{step}</span>
 ))}
 </div>
@@ -1446,7 +1613,7 @@ return (
 })()}
 {l.type==="Annat"&&(
 <div style={{display:"flex",flexDirection:"column",gap:4}}>
-{l.otherTitle&&<p style={{fontSize:FS.body,color:C.otherText,fontWeight:600}}>{l.otherTitle}</p>}
+{l.otherTitle&&<p style={{fontSize:FS.body,color:C.text,fontWeight:600}}>{l.otherTitle}</p>}
 {l.otherNotes&&<p style={{fontSize:FS.body,color:C.muted,lineHeight:1.5}}>{l.otherNotes}</p>}
 </div>
 )}
@@ -1454,7 +1621,7 @@ return (
 <Stat label="Sömn" val={sleepLabel(l.sleep)}/>
 <Stat label="Stress" val={stressLabel(l.stress)}/>
 </div>
-{l.bodyLog&&<p style={{fontSize:FS.body,color:C.orange,marginTop:6,lineHeight:1.5}}>📝 {l.bodyLog}</p>}
+{l.bodyLog&&<p style={{fontSize:FS.body,color:C.warn,marginTop:6,lineHeight:1.5}}>{l.bodyLog}</p>}
 
 {l.notes&&<p style={{fontSize:FS.body,color:C.muted,marginTop:4,lineHeight:1.5}}>{l.notes}</p>}
 </div>
@@ -1466,7 +1633,7 @@ return (
 function HRChart({hr, setData}) {
 if (!hr || !hr.curve || hr.curve.length < 2) return null;
 const c = hr.curve;
-const W = 320, H = 120, PADL = 26, PADB = 16, PADT = 8;
+const W = 320, H = 150, PADL = 32, PADB = 22, PADT = 10;
 const maxSec = c[c.length-1][0];
 const hiRaw = Math.max(...c.map(p=>p[1]));
 const loRaw = Math.min(...c.map(p=>p[1]));
@@ -1484,24 +1651,24 @@ return (
 <svg viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:"auto",display:"block"}}>
 <defs>
 <linearGradient id="hrgrad" x1="0" y1="0" x2="0" y2="1">
-<stop offset="0%" stopColor={C.pulseMid} stopOpacity="0.28"/>
-<stop offset="100%" stopColor={C.pulseMid} stopOpacity="0.02"/>
+<stop offset="0%" stopColor={C.pulse} stopOpacity="0.28"/>
+<stop offset="100%" stopColor={C.pulse} stopOpacity="0.02"/>
 </linearGradient>
 </defs>
 {ticks.map(t=>(
 <g key={t}>
 <line x1={PADL} y1={y(t)} x2={W-4} y2={y(t)} stroke={C.border} strokeWidth="0.5" strokeDasharray="2 3"/>
-<text x={PADL-4} y={y(t)+3} textAnchor="end" fontSize="7" fill={C.faint}>{t}</text>
+<text x={PADL-4} y={y(t)+4.5} textAnchor="end" fontSize="13" fill={C.faint}>{t}</text>
 </g>
 ))}
 {setData&&setData.sets&&setData.sets.map(s=>(
 <line key={s.set} x1={x(s.startSec)} y1={PADT} x2={x(s.startSec)} y2={H-PADB}
-stroke={C.giantText} strokeWidth="0.4" opacity="0.25"/>
+stroke={C.text} strokeWidth="0.4" opacity="0.25"/>
 ))}
 <path d={area} fill="url(#hrgrad)"/>
-<path d={path} fill="none" stroke={C.pulseMid} strokeWidth="1.2" strokeLinejoin="round"/>
+<path d={path} fill="none" stroke={C.pulse} strokeWidth="1.2" strokeLinejoin="round"/>
 {[0, Math.round(maxSec/2), maxSec].map(s=>(
-<text key={s} x={x(s)} y={H-4} textAnchor="middle" fontSize="7" fill={C.faint}>{mm(s)}</text>
+<text key={s} x={x(s)} y={H-4} textAnchor={s===0?"start":s===maxSec?"end":"middle"} fontSize="13" fill={C.faint}>{mm(s)}</text>
 ))}
 </svg>
 </div>
@@ -1511,15 +1678,14 @@ stroke={C.giantText} strokeWidth="0.4" opacity="0.25"/>
 function LogDetailModal({l, onClose, onEdit, deleteLog, onClearHR}) {
 const [confirmHR,setConfirmHR]=useState(false);
 if (!l) return null;
-const col = passColor(l.type);
 const feeling = l.feeling ?? 2;
 return (
-<div onClick={onClose} style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(58,32,16,0.45)",zIndex:1000,display:"flex",alignItems:"flex-end",justifyContent:"center"}}>
-<div onClick={e=>e.stopPropagation()} style={{background:C.surface,borderRadius:"14px 14px 0 0",padding:"22px 20px 40px",width:"100%",maxWidth:680,maxHeight:"85vh",overflowY:"auto",boxShadow:"0 -8px 40px rgba(0,0,0,0.2)"}}>
+<div onClick={onClose} style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:C.scrim,zIndex:1000,display:"flex",alignItems:"flex-end",justifyContent:"center"}}>
+<div onClick={e=>e.stopPropagation()} style={{background:C.surface,borderRadius:"26px 26px 0 0",padding:"22px 20px 40px",width:"100%",maxWidth:680,maxHeight:"85vh",overflowY:"auto",boxShadow:`0 -8px 40px ${C.shadow}`}}>
 <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:16}}>
 <div>
 <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:4}}>
-<span style={{fontFamily:F.head,fontWeight:800,fontSize:FS.title,background:col.bg,color:col.text,border:`1px solid ${col.border}`,padding:"3px 12px",borderRadius:6}}>{l.type}</span>
+<TypeTag type={l.type} big/>
 <span style={{fontSize:FS.title}}>{FEELINGS[feeling]}</span>
 </div>
 <div style={{fontSize:FS.body,color:C.muted}}>{formatDate(l.date)}{l.startTime?` · kl ${l.startTime}`:""}</div>
@@ -1530,10 +1696,10 @@ return (
 {l.type==="Press"&&l.pressSets&&<div style={{marginBottom:14}}><PressStats l={l}/></div>}
 {l.type==="Press"&&!l.pressSets&&l.steges&&(
 <div style={{marginBottom:14}}>
-<div style={{fontSize:FS.small,letterSpacing:"0.12em",textTransform:"uppercase",color:C.faint,fontWeight:600,marginBottom:8}}>Stegar</div>
+<div style={{fontSize:FS.small,color:C.faint,fontWeight:600,marginBottom:8}}>Stegar</div>
 {l.steges.map((s,i)=>{
 return (
-<div key={i} style={{background:C.bg,border:`1px solid ${C.border}`,borderRadius:6,padding:"8px 10px",marginBottom:6}}>
+<div key={i} style={{background:C.bg,border:"none",borderRadius:10,padding:"8px 10px",marginBottom:6}}>
 <div style={{fontSize:FS.small,color:C.muted,fontWeight:600,marginBottom:4}}>Stege {i+1}</div>
 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6}}>
 {[{d:s.two,reps:2},{d:s.three,reps:3},{d:s.five,reps:5},{d:s.ten||{kg:"16",pp:0,split:""},reps:10}].map(({d,reps})=>{
@@ -1541,9 +1707,9 @@ if(!d) return null;
 const pp2=d.pp||0,clean=reps-pp2,split=d.split,isClean=pp2===0&&!split;
 const summary=repSummary(d,reps);
 return (
-<div key={reps} style={{background:isClean?C.okBg:C.orangeBg,border:`1px solid ${isClean?C.abcBorder:C.orangeBorder}`,borderRadius:4,padding:"4px 8px"}}>
+<div key={reps} style={{background:isClean?C.accentLight:C.surfaceAlt,border:"none",borderRadius:10,padding:"4px 8px"}}>
 <div style={{fontSize:FS.micro,color:C.faint}}>{reps} reps</div>
-<div style={{fontSize:FS.body,color:isClean?C.abcText:C.orange,fontWeight:600}}>{summary}</div>
+<div style={{fontSize:FS.body,color:isClean?C.text:C.warn,fontWeight:600}}>{summary}</div>
 </div>
 );
 })}
@@ -1556,20 +1722,20 @@ return (
 
 {l.type==="ABC"&&(
 <div style={{marginBottom:14}}>
-<div style={{fontSize:FS.small,letterSpacing:"0.12em",textTransform:"uppercase",color:C.faint,fontWeight:600,marginBottom:8}}>ABC-resultat</div>
+<div style={{fontSize:FS.small,color:C.faint,fontWeight:600,marginBottom:8}}>ABC-resultat</div>
 <div style={{display:"flex",gap:14,flexWrap:"wrap"}}>
-{l.sets&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Set @{l.abcKg||24} kg</div><div style={{fontSize:FS.title,fontWeight:700,color:C.abcText}}>{l.sets}</div></div>}
-{l.secPerSet&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Tid/set</div><div style={{fontSize:FS.title,fontWeight:700,color:C.abcText}}>{fmtInterval(l.secPerSet)}</div></div>}
+{l.sets&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Set @{l.abcKg||24} kg</div><div style={{fontSize:FS.title,fontWeight:600,color:C.text}}>{l.sets}</div></div>}
+{l.secPerSet&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Tid/set</div><div style={{fontSize:FS.title,fontWeight:600,color:C.text}}>{fmtInterval(l.secPerSet)}</div></div>}
 {(()=>{const d=abcDensity(l); if(!d) return null; return (
 <div><div style={{fontSize:FS.micro,color:C.faint}}>Inom 30 min</div>
-<div style={{fontSize:FS.title,fontWeight:700,color:d.filled?C.ok:C.orange}}>{d.setsIn30}/{d.capacity}</div>
+<div style={{fontSize:FS.title,fontWeight:600,color:d.filled?C.ok:C.warn}}>{d.setsIn30}/{d.capacity}</div>
 <div style={{fontSize:FS.micro,color:C.faint}}>{d.goalPct} % av målet</div></div>);})()}
-{l.bonusSets&&Number(l.bonusSets)>0&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Bonus @20</div><div style={{fontSize:FS.title,fontWeight:700,color:C.muted}}>+{l.bonusSets}</div></div>}
+{l.bonusSets&&Number(l.bonusSets)>0&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Bonus @20</div><div style={{fontSize:FS.title,fontWeight:600,color:C.muted}}>+{l.bonusSets}</div></div>}
 </div>
 {l.pauses?.length>0&&(
 <div style={{marginTop:8}}>
 <div style={{fontSize:FS.small,color:C.faint,marginBottom:4}}>Pauser:</div>
-{l.pauses.map((p,i)=><div key={i} style={{fontSize:FS.small,color:C.orange}}>{p.setsLeft} set kvar → {p.minutes} min vila</div>)}
+{l.pauses.map((p,i)=><div key={i} style={{fontSize:FS.small,color:C.warn}}>{p.setsLeft} set kvar → {p.minutes} min vila</div>)}
 </div>
 )}
 </div>
@@ -1577,13 +1743,13 @@ return (
 
 {l.type==="WW"&&(
 <div style={{marginBottom:14}}>
-<div style={{fontSize:FS.small,letterSpacing:"0.12em",textTransform:"uppercase",color:C.faint,fontWeight:600,marginBottom:8}}>WW-ronder · {l.wwKg||"?"}kg</div>
+<div style={{fontSize:FS.small,color:C.faint,fontWeight:600,marginBottom:8}}>WW-ronder · {l.wwKg||"?"}kg</div>
 {l.wwRounds?.map((round,ri)=>(
-<div key={ri} style={{marginBottom:6,background:C.bg,border:`1px solid ${C.border}`,borderRadius:6,padding:"7px 10px"}}>
+<div key={ri} style={{marginBottom:6,background:C.bg,border:"none",borderRadius:10,padding:"7px 10px"}}>
 <div style={{fontSize:FS.small,color:C.muted,fontWeight:600,marginBottom:4}}>Rond {ri+1} · {round.length===5?"✓ Komplett":`${round.length}/5 steg`}</div>
 <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
 {["5+5","4+4","3+3","2+2","1+1"].map(step=>(
-<span key={step} style={{fontSize:FS.small,padding:"2px 7px",borderRadius:3,background:round.includes(step)?C.accentLight:C.surfaceAlt,color:round.includes(step)?C.accent:C.faint,border:`1px solid ${round.includes(step)?C.accentMid:C.border}`}}>{step}</span>
+<span key={step} style={{fontSize:FS.small,padding:"2px 7px",borderRadius:10,background:round.includes(step)?C.accentLight:C.surfaceAlt,color:round.includes(step)?C.accent:C.faint,border:"none"}}>{step}</span>
 ))}
 </div>
 </div>
@@ -1597,18 +1763,18 @@ const reps=GIANT_REPS[l.giantDay]||1;
 const vol=l.giantSets&&l.giantKg?Number(l.giantSets)*reps*Number(l.giantKg)*2:0;
 return (
 <div style={{marginBottom:14}}>
-<div style={{fontSize:FS.small,letterSpacing:"0.12em",textTransform:"uppercase",color:C.faint,fontWeight:600,marginBottom:8}}>Giant 3.0 – resultat</div>
+<div style={{fontSize:FS.small,color:C.faint,fontWeight:600,marginBottom:8}}>Giant 3.0 – resultat</div>
 <div style={{display:"flex",gap:16,flexWrap:"wrap"}}>
-<div><div style={{fontSize:FS.micro,color:C.faint}}>Dag</div><div style={{fontSize:FS.title,fontWeight:700,color:C.giantText}}>Dag {l.giantDay||"?"}</div><div style={{fontSize:FS.small,color:C.giantMid}}>{reps} reps/set</div></div>
-<div><div style={{fontSize:FS.micro,color:C.faint}}>Set @ 24 kg</div><div style={{fontSize:FS.title,fontWeight:700,color:C.giantText}}>{l.giantSets||"—"}</div></div>
-{l.intervalSec&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Tid per set</div><div style={{fontSize:FS.title,fontWeight:700,color:C.giantText}}>{fmtInterval(l.intervalSec)}</div></div>}
-<div><div style={{fontSize:FS.micro,color:C.faint}}>Passlängd</div><div style={{fontSize:FS.title,fontWeight:700,color:C.giantText}}>{passMinutes(l)||"—"} min</div></div>
-{(l.giantPauses||[]).length>0&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Extrapaus</div><div style={{fontSize:FS.title,fontWeight:700,color:C.orange}}>{(l.giantPauses||[]).map(p=>`${p.minutes}min@${p.afterSet}`).join(" · ")}</div></div>}
-{vol>0&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Volym</div><div style={{fontSize:FS.title,fontWeight:700,color:C.giantText}}>{vol.toLocaleString("sv-SE")} kg</div></div>}
-{l.giantSets&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Tot reps</div><div style={{fontSize:FS.title,fontWeight:700,color:C.giantText}}>{Number(l.giantSets)*reps}</div></div>}
+<div><div style={{fontSize:FS.micro,color:C.faint}}>Dag</div><div style={{fontSize:FS.title,fontWeight:600,color:C.text}}>Dag {l.giantDay||"?"}</div><div style={{fontSize:FS.small,color:C.muted}}>{reps} reps/set</div></div>
+<div><div style={{fontSize:FS.micro,color:C.faint}}>Set @ 24 kg</div><div style={{fontSize:FS.title,fontWeight:600,color:C.text}}>{l.giantSets||"—"}</div></div>
+{l.intervalSec&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Tid per set</div><div style={{fontSize:FS.title,fontWeight:600,color:C.text}}>{fmtInterval(l.intervalSec)}</div></div>}
+<div><div style={{fontSize:FS.micro,color:C.faint}}>Passlängd</div><div style={{fontSize:FS.title,fontWeight:600,color:C.text}}>{passMinutes(l)||"—"} min</div></div>
+{(l.giantPauses||[]).length>0&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Extrapaus</div><div style={{fontSize:FS.title,fontWeight:600,color:C.warn}}>{(l.giantPauses||[]).map(p=>`${p.minutes}min@${p.afterSet}`).join(" · ")}</div></div>}
+{vol>0&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Volym</div><div style={{fontSize:FS.title,fontWeight:600,color:C.text}}>{vol.toLocaleString("sv-SE")} kg</div></div>}
+{l.giantSets&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Tot reps</div><div style={{fontSize:FS.title,fontWeight:600,color:C.text}}>{Number(l.giantSets)*reps}</div></div>}
 {(()=>{const dn=giantDensity(l); if(!dn) return null; return (
 <div><div style={{fontSize:FS.micro,color:C.faint}}>Reps inom 30 min</div>
-<div style={{fontSize:FS.title,fontWeight:700,color:dn.filled?C.ok:C.orange}}>{dn.reps30}</div>
+<div style={{fontSize:FS.title,fontWeight:600,color:dn.filled?C.ok:C.warn}}>{dn.reps30}</div>
 <div style={{fontSize:FS.micro,color:C.faint}}>{dn.setsIn30} av {dn.capacity} set{dn.setsOver30>0?` · +${dn.setsOver30} utöver`:""}{dn.filled?"":" · ej fullt"}</div></div>
 );})()}
 </div>
@@ -1617,19 +1783,19 @@ return (
 })()}
 {l.type==="Annat"&&l.otherTitle&&(
 <div style={{marginBottom:14}}>
-<div style={{fontSize:FS.small,letterSpacing:"0.12em",textTransform:"uppercase",color:C.faint,fontWeight:600,marginBottom:6}}>Pass</div>
+<div style={{fontSize:FS.small,color:C.faint,fontWeight:600,marginBottom:6}}>Pass</div>
 <div style={{fontSize:FS.lead,color:C.text,fontWeight:600}}>{l.otherTitle}</div>
 {l.otherNotes&&<div style={{fontSize:FS.body,color:C.muted,marginTop:4,lineHeight:1.5}}>{l.otherNotes}</div>}
 </div>
 )}
 
 <div style={{display:"flex",gap:20,marginBottom:14,paddingTop:8,borderTop:`1px solid ${C.border}`}}>
-<div><div style={{fontSize:FS.micro,color:C.faint,letterSpacing:"0.1em",textTransform:"uppercase"}}>Sömn</div><div style={{fontSize:FS.lead,color:C.text,fontWeight:600}}>{sleepLabel(l.sleep)}</div></div>
-<div><div style={{fontSize:FS.micro,color:C.faint,letterSpacing:"0.1em",textTransform:"uppercase"}}>Stress</div><div style={{fontSize:FS.lead,color:C.text,fontWeight:600}}>{stressLabel(l.stress)}</div></div>
+<div><div style={{fontSize:FS.micro,color:C.faint}}>Sömn</div><div style={{fontSize:FS.lead,color:C.text,fontWeight:600}}>{sleepLabel(l.sleep)}</div></div>
+<div><div style={{fontSize:FS.micro,color:C.faint}}>Stress</div><div style={{fontSize:FS.lead,color:C.text,fontWeight:600}}>{stressLabel(l.stress)}</div></div>
 
 </div>
 
-{l.bodyLog&&<div style={{marginBottom:10,fontSize:FS.body,color:C.orange,lineHeight:1.6}}>📝 {l.bodyLog}</div>}
+{l.bodyLog&&<div style={{marginBottom:10,fontSize:FS.body,color:C.warn,lineHeight:1.6}}>{l.bodyLog}</div>}
 {l.notes&&<div style={{marginBottom:14,fontSize:FS.body,color:C.muted,lineHeight:1.6,fontStyle:"italic"}}>{l.notes}</div>}
 
 {l.hr&&(()=>{
@@ -1639,18 +1805,18 @@ const hrr=calcHRR(l.hr, win);
 const ws=calcWorkStats(l.hr, win);
 const drift=calcDrift(l.hr, win);
 return (
-<div style={{marginBottom:14,background:C.pulseBg,border:`1px solid ${C.pulseBorder}`,borderRadius:8,padding:"12px 14px"}}>
-<div style={{fontSize:FS.small,letterSpacing:"0.12em",textTransform:"uppercase",color:C.pulse,fontWeight:600,marginBottom:8}}>❤️ Puls</div>
+<div style={{marginBottom:14,background:C.surfaceAlt,border:"none",borderRadius:16,padding:"12px 14px"}}>
+<div style={{fontSize:FS.small,color:C.text,fontWeight:600,marginBottom:8}}>Puls</div>
 <div style={{display:"flex",gap:16,flexWrap:"wrap",marginBottom:4}}>
-<div><div style={{fontSize:FS.micro,color:C.faint}}>Snitt{ws&&ws.windowed?" (arbete)":""}</div><div style={{fontSize:FS.title,fontWeight:700,color:C.pulse}}>{ws?ws.avg:l.hr.avgHr}</div></div>
-<div><div style={{fontSize:FS.micro,color:C.faint}}>Max</div><div style={{fontSize:FS.title,fontWeight:700,color:C.pulse}}>{ws?ws.max:l.hr.maxHr}</div></div>
-{hrr&&hrr.drop60!==null&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Återhämtning 60s</div><div style={{fontSize:FS.title,fontWeight:700,color:hrr.quality==="ok"?C.ok:C.pulse}}>−{hrr.drop60} bpm</div></div>}
-{drift&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Pulsdrift</div><div style={{fontSize:FS.title,fontWeight:700,color:C.pulse}}>{drift.drift>0?"+":""}{drift.drift}</div></div>}
+<div><div style={{fontSize:FS.micro,color:C.faint}}>Snitt{ws&&ws.windowed?" (arbete)":""}</div><div style={{fontSize:FS.title,fontWeight:600,color:C.text}}>{ws?ws.avg:l.hr.avgHr}</div></div>
+<div><div style={{fontSize:FS.micro,color:C.faint}}>Max</div><div style={{fontSize:FS.title,fontWeight:600,color:C.text}}>{ws?ws.max:l.hr.maxHr}</div></div>
+{hrr&&hrr.drop60!==null&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Återhämtning 60s</div><div style={{fontSize:FS.title,fontWeight:600,color:hrr.quality==="ok"?C.ok:C.text}}>−{hrr.drop60} bpm</div></div>}
+{drift&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Pulsdrift</div><div style={{fontSize:FS.title,fontWeight:600,color:C.text}}>{drift.drift>0?"+":""}{drift.drift}</div></div>}
 </div>
 <HRChart hr={l.hr} setData={setData}/>
 {setData&&setData.partial&&(
-<div style={{fontSize:FS.micro,color:C.warn,background:C.warnBg,border:`1px solid ${C.warnBorder}`,borderRadius:5,padding:"5px 8px",marginTop:6}}>
-⚠️ Mätningen startade vid set {setData.startSet} av {setData.totalSets} – set 1–{setData.startSet-1} saknas
+<div style={{fontSize:FS.micro,color:C.warn,background:C.surfaceAlt,border:"none",borderRadius:10,padding:"5px 8px",marginTop:6}}>
+Mätningen startade vid set {setData.startSet} av {setData.totalSets} – set 1–{setData.startSet-1} saknas
 </div>
 )}
 {setData&&setData.pauseInfo&&setData.pauseInfo.length>0&&(
@@ -1659,44 +1825,44 @@ Paus uppmätt: {setData.pauseInfo.map(p=>`${p.actualMin} min efter set ${p.after
 </div>
 )}
 {onClearHR&&(
-<div style={{marginTop:10,paddingTop:9,borderTop:`1px solid ${C.pulseBorder}`,display:"flex",justifyContent:"flex-end"}}>
+<div style={{marginTop:10,paddingTop:9,borderTop:`1px solid ${C.border}`,display:"flex",justifyContent:"flex-end"}}>
 {confirmHR?(
 <div style={{display:"flex",gap:7,alignItems:"center",flexWrap:"wrap"}}>
-<span style={{fontSize:FS.small,color:C.pulse}}>Ta bort pulsdatan?</span>
+<span style={{fontSize:FS.small,color:C.text}}>Ta bort pulsdatan?</span>
 <button onClick={()=>{onClearHR(l.id);setConfirmHR(false);}} style={{
-background:C.pulse,border:"none",color:"#fff",padding:"5px 12px",borderRadius:5,
-cursor:"pointer",fontSize:FS.small,fontFamily:"inherit",fontWeight:700,touchAction:"manipulation"}}>Ja, ta bort</button>
+background:C.warn,border:"none",color:C.onAccent,padding:"5px 12px",borderRadius:10,
+cursor:"pointer",fontSize:FS.small,fontFamily:"inherit",fontWeight:600,touchAction:"manipulation"}}>Ja, ta bort</button>
 <button onClick={()=>setConfirmHR(false)} style={{
-background:"transparent",border:`1px solid ${C.border2}`,color:C.muted,padding:"5px 12px",borderRadius:5,
+background:"transparent",border:"none",color:C.muted,padding:"5px 12px",borderRadius:999,
 cursor:"pointer",fontSize:FS.small,fontFamily:"inherit",touchAction:"manipulation"}}>Avbryt</button>
 </div>
 ):(
 <button onClick={()=>setConfirmHR(true)} style={{
-background:"transparent",border:`1px solid ${C.pulseBorder}`,color:C.pulse,padding:"5px 12px",borderRadius:5,
+background:"transparent",border:"none",color:C.text,padding:"5px 12px",borderRadius:999,
 cursor:"pointer",fontSize:FS.small,fontFamily:"inherit",touchAction:"manipulation"}}>Ta bort pulsdata</button>
 )}
 </div>
 )}
 {l.hr.hasGaps&&(
-<div style={{fontSize:FS.micro,color:C.warn,background:C.warnBg,border:`1px solid ${C.warnBorder}`,borderRadius:5,padding:"5px 8px",marginTop:6}}>⚠️ Lucka på upp till {l.hr.maxGapSec}s i mätningen</div>
+<div style={{fontSize:FS.micro,color:C.warn,background:C.surfaceAlt,border:"none",borderRadius:10,padding:"5px 8px",marginTop:6}}>Lucka på upp till {l.hr.maxGapSec}s i mätningen</div>
 )}
 {hrr&&hrr.warning&&(
-<div style={{fontSize:FS.micro,color:C.warn,background:C.warnBg,border:`1px solid ${C.warnBorder}`,borderRadius:5,padding:"5px 8px",marginTop:6}}>⚠️ {hrr.warning}</div>
+<div style={{fontSize:FS.micro,color:C.warn,background:C.surfaceAlt,border:"none",borderRadius:10,padding:"5px 8px",marginTop:6}}>{hrr.warning}</div>
 )}
 </div>
 );
 })()}
 
 <div style={{display:"flex",gap:10,flexDirection:"column"}}>
-<button onClick={()=>{onEdit(l);onClose();}} style={{background:C.accent,border:"none",color:"#fff",padding:"12px 28px",borderRadius:8,cursor:"pointer",fontFamily:F.head,fontWeight:700,fontSize:FS.lead,width:"100%",touchAction:"manipulation"}}>
-✏️ Redigera pass
+<button onClick={()=>{onEdit(l);onClose();}} style={{background:C.accent,border:"none",color:C.onAccent,padding:"12px 28px",borderRadius:16,cursor:"pointer",fontFamily:F.head,fontWeight:600,fontSize:FS.lead,width:"100%",touchAction:"manipulation"}}>
+Redigera pass
 </button>
 <div style={{display:"flex",gap:10}}>
-<button onClick={onClose} style={{flex:1,background:C.surface,border:`1px solid ${C.border}`,color:C.muted,padding:"10px",borderRadius:8,cursor:"pointer",fontFamily:"inherit",fontSize:FS.lead,touchAction:"manipulation"}}>
+<button onClick={onClose} style={{flex:1,background:C.surface,border:"none",color:C.muted,padding:"10px",borderRadius:999,cursor:"pointer",fontFamily:"inherit",fontSize:FS.lead,touchAction:"manipulation"}}>
 Stäng
 </button>
-<button onClick={()=>{if(window.confirm("Radera det här passet?"))deleteLog(l.id);onClose();}} style={{background:C.errBg,border:`1px solid ${C.errBorder}`,color:C.red,padding:"10px 16px",borderRadius:8,cursor:"pointer",fontFamily:"inherit",fontSize:FS.lead,touchAction:"manipulation"}}>
-🗑 Radera
+<button onClick={()=>{if(window.confirm("Radera det här passet?"))deleteLog(l.id);onClose();}} style={{background:C.surfaceAlt,border:"none",color:C.warn,padding:"10px 16px",borderRadius:16,cursor:"pointer",fontFamily:"inherit",fontSize:FS.lead,touchAction:"manipulation"}}>
+Radera
 </button>
 </div>
 </div>
@@ -1743,12 +1909,12 @@ return (
 const c7 = count(h.id,7), c28 = count(h.id,28), since = daysSince(h.id);
 const stale = since===null || since>=4;
 return (
-<div key={h.id} style={{background:C.surface,border:`1px solid ${stale?C.errBorder:C.border}`,borderRadius:10,padding:"12px 12px",textAlign:"center",boxShadow:`0 1px 3px ${C.shadow}`}}>
+<div key={h.id} style={{background:C.surface,borderRadius:18,padding:"12px 12px",textAlign:"center"}}>
 <div style={{fontSize:FS.title,lineHeight:1.2}}>{h.icon}</div>
-<div style={{fontSize:FS.micro,color:C.muted,letterSpacing:"0.08em",textTransform:"uppercase",fontWeight:600,margin:"3px 0 6px"}}>{h.short}</div>
-<div style={{fontFamily:F.head,fontWeight:800,fontSize:FS.big,color:stale?C.err:C.accent}}>{c7}<span style={{fontSize:FS.body,color:C.faint,fontWeight:500}}>/7</span></div>
+<div style={{fontSize:FS.micro,color:C.muted,fontWeight:600,margin:"3px 0 6px"}}>{h.short}</div>
+<div style={{fontFamily:F.head,fontWeight:650,fontSize:FS.big,color:stale?C.err:C.accent}}>{c7}<span style={{fontSize:FS.body,color:C.faint,fontWeight:500}}>/7</span></div>
 <div style={{fontSize:FS.micro,color:C.faint,marginTop:2}}>{c28} på 28 dgr</div>
-<div style={{fontSize:FS.micro,color:stale?C.err:C.faint,marginTop:3,fontWeight:stale?700:400}}>
+<div style={{fontSize:FS.micro,color:stale?C.err:C.faint,marginTop:3,fontWeight:stale?600:400}}>
 {since===null?"aldrig":since===0?"idag ✓":`${since} dgr sedan`}
 </div>
 </div>
@@ -1756,11 +1922,11 @@ return (
 })}
 </div>
 
-<div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"6px 10px 10px",boxShadow:`0 1px 3px ${C.shadow}`}}>
+<div style={{background:C.surface,border:"none",borderRadius:18,padding:"6px 10px 10px"}}>
 <div style={{display:"grid",gridTemplateColumns:`92px repeat(${HABITS.length},1fr)`,alignItems:"center",padding:"8px 2px 8px",borderBottom:`1px solid ${C.border}`,position:"sticky",top:0,background:C.surface,zIndex:2}}>
 <div/>
 {HABITS.map(h=>(
-<div key={h.id} style={{textAlign:"center",fontSize:FS.micro,color:C.muted,letterSpacing:"0.06em",textTransform:"uppercase",fontWeight:600}}>
+<div key={h.id} style={{textAlign:"center",fontSize:FS.micro,color:C.muted,fontWeight:600}}>
 <div style={{fontSize:FS.lead}}>{h.icon}</div>{h.short}
 </div>
 ))}
@@ -1775,7 +1941,7 @@ display:"grid",gridTemplateColumns:`92px repeat(${HABITS.length},1fr)`,alignItem
 padding:"2px 2px",borderBottom:di<days.length-1?`1px solid ${C.bg}`:"none",
 background:isToday?C.accentLight:"transparent",borderRadius:isToday?6:0,
 }}>
-<div style={{fontSize:FS.small,color:isToday?C.accent:weekend?C.faint:C.muted,fontWeight:isToday?700:500,fontFamily:F.body,whiteSpace:"nowrap",padding:"6px 0 6px 6px"}}>
+<div style={{fontSize:FS.small,color:isToday?C.accent:weekend?C.faint:C.muted,fontWeight:isToday?600:500,fontFamily:F.body,whiteSpace:"nowrap",padding:"6px 0 6px 6px"}}>
 {f.wd} {f.day} {f.mon}
 </div>
 {HABITS.map(h=>{
@@ -1783,10 +1949,10 @@ const active = on(ds,h.id);
 return (
 <div key={h.id} style={{display:"flex",justifyContent:"center",padding:"3px 0"}}>
 <button onClick={()=>onToggle(ds,h.id)} aria-label={`${h.label} ${ds}`} style={{
-width:cell-10,height:cell-14,borderRadius:7,cursor:"pointer",touchAction:"manipulation",
+width:30,height:30,borderRadius:"50%",cursor:"pointer",touchAction:"manipulation",
 background:active?C.accent:"transparent",
 border:`2px solid ${active?C.accent:C.border2}`,
-color:"#fff",fontSize:FS.lead,lineHeight:1,padding:0,
+color:C.onAccent,fontSize:FS.lead,lineHeight:1,padding:0,
 display:"flex",alignItems:"center",justifyContent:"center",
 transition:"background 0.12s",
 }}>{active?"✓":""}</button>
@@ -2007,22 +2173,12 @@ await fetchShared();
 }
 
 const NAV=[
-["home","Hem"],["log","+ Logga"],["history","Historik"],["chart","Trend"],
-["habits","Rutiner"],["settings","⚙️"],
+["home","Hem"],["log","Logga"],["history","Historik"],["chart","Trend"],
+["habits","Rutiner"],["settings","Mer"],
 ];
+const RUBRIK={home:"Friggan",log:form.id?"Redigera pass":"Logga pass",history:"Historik",chart:"Trend",habits:"Rutiner",settings:"Inställningar"};
 
-const navBtnStyle = (v) => ({
-background:"transparent",border:"none",
-borderBottom:view===v?`2px solid ${C.navActive}`:"2px solid transparent",
-color:view===v?C.navActive:C.navText,
-padding:"8px 13px",cursor:"pointer",fontSize:FS.body,
-letterSpacing:"0.08em",textTransform:"uppercase",
-fontFamily:"inherit",whiteSpace:"nowrap",
-fontWeight:view===v?700:500,
-touchAction:"manipulation",
-});
-
-const cardStyle={background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"14px 16px",boxShadow:`0 1px 3px ${C.shadow}`};
+const cardStyle={background:C.surface,borderRadius:20,padding:"16px 18px"};
 
 const splash={display:"flex",flexDirection:"column",gap:14,alignItems:"center",justifyContent:"center",textAlign:"center",padding:24,height:"100vh",background:C.bg,fontFamily:F.body,color:C.muted,fontSize:FS.lead};
 if (loading) return <div style={splash}>Laddar…</div>;
@@ -2031,7 +2187,7 @@ if (loadError) return (
 <div style={splash} role="alert">
 <strong style={{color:C.text,fontSize:FS.title}}>Kunde inte hämta din träningsdata</strong>
 <span>Inget är borta. Kontrollera nätet och försök igen.</span>
-<button onClick={load} style={{background:C.accent,border:"none",color:"#fff",padding:"14px 28px",borderRadius:9,cursor:"pointer",fontFamily:F.head,fontWeight:700,fontSize:FS.title}}>Försök igen</button>
+<button onClick={load} style={{background:C.accent,border:"none",color:C.onAccent,padding:"14px 28px",borderRadius:999,cursor:"pointer",fontFamily:F.head,fontWeight:600,fontSize:FS.title}}>Försök igen</button>
 <span style={{fontSize:FS.small,color:C.faint}}>{loadError}</span>
 </div>
 );
@@ -2041,48 +2197,56 @@ function shortDate(d) { return formatDate(d).slice(4); }
 
 const allLogsSorted = [...logs].sort((a,b)=>a.date.localeCompare(b.date));
 
+/* Ljusen i Friggan: ett per loggat pass den här veckan. */
+const veckansPass = logs.filter(l=>l.date&&isoWeek(new Date(l.date+"T12:00:00"))===currentWeek()).length;
+const idag = new Date().toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"});
+
 return (
 <div style={{background:C.bg,minHeight:"100vh",color:C.text,fontFamily:F.body}}>
 {selectedLog&&<LogDetailModal l={selectedLog} onClose={()=>setSelectedLog(null)} onEdit={startEdit} deleteLog={deleteLog} onClearHR={clearHR}/>}
 {selectedProgram&&<ProgramModal prog={selectedProgram} onClose={()=>setSelectedProgram(null)}/>}
-{/* Header */}
-<div style={{background:C.surface,borderBottom:`1px solid ${C.border}`,padding:"18px 20px 0",boxShadow:`0 1px 4px ${C.shadow}`}}>
-<div style={{maxWidth:860,margin:"0 auto"}}>
-<h1 style={{fontFamily:F.head,fontSize:FS.big,fontWeight:800,letterSpacing:"-0.02em",color:C.text,marginBottom:14}}>
-Pers <span style={{color:C.accent}}>Träningshub</span>
-</h1>
-<div style={{display:"flex",overflowX:"auto",WebkitOverflowScrolling:"touch"}}>
+<nav className="flikar" aria-label="Meny">
+<div className="marke"><img src="lib/ikon.svg" alt=""/>Friggan</div>
 {NAV.map(([v,label])=>(
-<button key={v} onClick={()=>go(v)} style={navBtnStyle(v)}>{label}</button>
+<button key={v} onClick={()=>go(v)} className={view===v?"on":""} aria-current={view===v?"page":undefined}>{label}</button>
 ))}
+</nav>
+<div className="skal">
+<div className="ram">
+<header className={view==="home"?"band hem":"band"}>
+<div className="bandtext">
+<div className="kick">{view==="home"?idag.charAt(0).toUpperCase()+idag.slice(1):"Friggan"}</div>
+<h1>{RUBRIK[view]}</h1>
+{view==="home"&&<div className="ljus">{veckansPass===0?"Inget ljus tänt än i veckan":veckansPass===1?"1 pass i veckan":`${veckansPass} pass i veckan`}</div>}
 </div>
-</div>
+{view==="home"&&<div className="bild"><Friggan tid={arstid()} pass={veckansPass}/></div>}
+</header>
 </div>
 
-<div style={{maxWidth:860,margin:"0 auto",padding:"18px 20px 80px"}}>
+<div className="sida">
 
 {/* ── HEM ── */}
 {view==="home"&&(()=>{
 const last=logs[0];
 return (
-<div style={{display:"flex",flexDirection:"column",gap:12,maxWidth:680}}>
+<div style={{display:"flex",flexDirection:"column",gap:12,maxWidth:"none"}}>
 <WeekPlanCard plan={weekPlan} onSave={saveWeekPlan}/>
 
 <div style={cardStyle}>
-<div style={labelStyle}>Senaste pass</div>
+<div style={{fontSize:FS.title,fontWeight:650,letterSpacing:"-0.01em",color:C.text}}>Senaste pass</div>
 {last?(
 <div style={{marginTop:8}}>
 <div style={{display:"flex",gap:8,alignItems:"center",marginBottom:4}}>
-<span style={typeBadge(last.type)}>{last.type}</span>
+<TypeTag type={last.type}/>
 <span style={{fontSize:FS.small,color:C.muted}}>{formatDate(last.date)}</span>
 <span style={{fontSize:FS.lead}}>{FEELINGS[last.feeling]}</span>
 </div>
-{last.type==="Press"&&last.pressSets&&<p style={{fontSize:FS.body,color:C.muted}}>{last.pressSets} set × {last.pressReps||3} · dubbla {last.pressKg||24} kg</p>}
-{last.type==="Giant"&&<p style={{fontSize:FS.body,color:C.muted}}>Dag {last.giantDay} · {last.giantSets} set à {fmtInterval(last.intervalSec)} · dubbla {last.giantKg||24} kg</p>}
-{last.type==="Press"&&!last.pressSets&&last.steges&&<p style={{fontSize:FS.body,color:C.muted}}>{last.steges.length} stegar · {totalPP(last)===0?"Inga push press 💪":`${totalPP(last)} push press`}</p>}
-{last.type==="ABC"&&<p style={{fontSize:FS.body,color:C.muted}}>{last.sets} set à {fmtInterval(last.secPerSet)} · dubbla {last.abcKg||24} kg</p>}
-{last.type==="WW"&&<p style={{fontSize:FS.body,color:C.muted}}>{last.wwRounds?.length||0} ronder · {last.wwKg||"?"}kg{last.wwRounds?.filter(r=>r.length===5).length>0?` · ${last.wwRounds.filter(r=>r.length===5).length} kompletta`:""}</p>}
-{last.type==="Annat"&&<p style={{fontSize:FS.body,color:C.muted}}>{last.otherTitle||"Övrigt pass"}</p>}
+{last.type==="Press"&&last.pressSets&&<p style={{fontSize:FS.lead,color:C.muted}}>{last.pressSets} set × {last.pressReps||3} · dubbla {last.pressKg||24} kg</p>}
+{last.type==="Giant"&&<p style={{fontSize:FS.lead,color:C.muted}}>Dag {last.giantDay} · {last.giantSets} set à {fmtInterval(last.intervalSec)} · dubbla {last.giantKg||24} kg</p>}
+{last.type==="Press"&&!last.pressSets&&last.steges&&<p style={{fontSize:FS.lead,color:C.muted}}>{last.steges.length} stegar · {totalPP(last)===0?"Inga push press 💪":`${totalPP(last)} push press`}</p>}
+{last.type==="ABC"&&<p style={{fontSize:FS.lead,color:C.muted}}>{last.sets} set à {fmtInterval(last.secPerSet)} · dubbla {last.abcKg||24} kg</p>}
+{last.type==="WW"&&<p style={{fontSize:FS.lead,color:C.muted}}>{last.wwRounds?.length||0} ronder · {last.wwKg||"?"}kg{last.wwRounds?.filter(r=>r.length===5).length>0?` · ${last.wwRounds.filter(r=>r.length===5).length} kompletta`:""}</p>}
+{last.type==="Annat"&&<p style={{fontSize:FS.lead,color:C.muted}}>{last.otherTitle||"Övrigt pass"}</p>}
 </div>
 ):(
 <p style={{fontSize:FS.body,color:C.faint,marginTop:8}}>Inga pass loggade ännu</p>
@@ -2091,10 +2255,9 @@ return (
 
 <div style={cardStyle}>
 <div style={{display:"flex",justifyContent:"space-between",alignItems:"baseline",marginBottom:8}}>
-<div style={labelStyle}>Årsplan</div>
-<div style={{fontSize:FS.micro,color:C.faint,letterSpacing:"0.06em"}}>tryck för detaljer</div>
+<div style={{fontSize:FS.title,fontWeight:650,letterSpacing:"-0.01em",color:C.text}}>Årsplan</div>
 </div>
-<div style={{display:"flex",flexWrap:"wrap",gap:6}}>
+<div style={{display:"flex",flexDirection:"column",gap:2,margin:"0 -12px"}}>
 {PROGRAM_PLAN.map((base,i)=>{
 const prog=mergeProgram(base,goals);
 const today=todayStr();
@@ -2102,24 +2265,17 @@ const isPast=prog.dateEnd<today;
 const isCurrent=!isPast&&prog.dateRange<=today&&prog.dateEnd>=today;
 return (
 <button key={i} onClick={()=>setSelectedProgram(prog)} style={{
-background:isCurrent?C.accentLight:isPast?C.okBg:C.bg,
-border:`1px solid ${isCurrent?C.accent:isPast?C.okBorder:C.border}`,
-borderRadius:7,padding:isPast?"7px 28px 7px 11px":"7px 11px",cursor:"pointer",
-textAlign:"left",touchAction:"manipulation",
-opacity:isPast?0.55:1,
-position:"relative",
+display:"flex",gap:12,alignItems:"center",width:"100%",textAlign:"left",
+background:isCurrent?C.accentLight:"transparent",border:"none",borderRadius:14,
+padding:"10px 12px",minHeight:52,cursor:"pointer",touchAction:"manipulation",fontFamily:"inherit",color:C.text,
 }}>
-{isPast&&(
-<div style={{position:"absolute",top:4,right:5,fontSize:FS.body}}>✅</div>
-)}
-<div style={{fontSize:FS.body,fontFamily:F.head,fontWeight:700,
-color:isCurrent?C.accent:isPast?C.ok:C.muted,
-textDecoration:isPast?"line-through":"none",
-textDecorationColor:C.okBorder,
-}}>{prog.icon} {prog.label}</div>
-<div style={{fontSize:FS.micro,color:isCurrent?C.accentMid:isPast?C.ok:C.faint,letterSpacing:"0.06em",marginTop:1}}>{prog.period}</div>
-{prog.status&&<div style={{fontSize:FS.micro,color:isCurrent?C.accent:C.faint,marginTop:1,maxWidth:170}}>({prog.status})</div>}
-{isCurrent&&<div style={{fontSize:FS.micro,color:C.accent,marginTop:1}}>▶ Pågår</div>}
+<span aria-hidden="true" style={{width:22,height:22,borderRadius:"50%",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center",fontSize:FS.micro,
+background:isPast?C.accent:"transparent",color:C.onAccent,border:`2px solid ${isPast||isCurrent?C.accent:C.border2}`}}>{isPast?"✓":isCurrent?<Dot color={C.accent} size={9}/>:""}</span>
+<span style={{flex:1,minWidth:0}}>
+<span style={{display:"block",fontSize:FS.lead,fontWeight:isCurrent?600:450,color:isPast?C.muted:C.text}}>{prog.label.replace(/^\W+/,"")}</span>
+{prog.status&&<span style={{display:"block",fontSize:FS.micro,color:C.muted,marginTop:1,lineHeight:1.4}}>{prog.status}</span>}
+</span>
+<span style={{fontSize:FS.micro,color:C.muted,flexShrink:0,maxWidth:110,textAlign:"right"}}>{prog.period}</span>
 </button>
 );
 })}
@@ -2134,9 +2290,9 @@ textDecorationColor:C.okBorder,
 {view==="log"&&(
 <div style={{display:"flex",flexDirection:"column",gap:18,maxWidth:680}}>
 {form.id&&(
-<div style={{background:C.accentLight,border:`2px solid ${C.accent}`,borderRadius:9,padding:"12px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:12}}>
+<div style={{background:C.accentLight,borderRadius:18,padding:"12px 14px",display:"flex",justifyContent:"space-between",alignItems:"center",gap:12}}>
 <span style={{fontSize:FS.lead,color:C.text,lineHeight:1.5}}>Du redigerar passet från <strong>{formatDate((logs.find(l=>String(l.id)===String(form.id))||form).date).toLowerCase()}</strong>.</span>
-<button onClick={()=>go("history")} style={{background:C.surface,border:`1px solid ${C.border2}`,color:C.text,padding:"10px 16px",borderRadius:7,cursor:"pointer",fontFamily:"inherit",fontSize:FS.lead,touchAction:"manipulation"}}>Avbryt</button>
+<button onClick={()=>go("history")} style={{background:C.surface,border:"none",color:C.text,padding:"10px 16px",borderRadius:999,cursor:"pointer",fontFamily:"inherit",fontSize:FS.lead,touchAction:"manipulation"}}>Avbryt</button>
 </div>
 )}
 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
@@ -2150,8 +2306,8 @@ textDecorationColor:C.okBorder,
 <Row label="Passtyp">
 <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
 {["ABC","Giant","Press","Annat"].map(t=>{
-const col=passColor(t),sel=form.type===t;
-return <button key={t} onClick={()=>setForm({...form,type:t})} style={{background:sel?col.bg:C.bg,border:`2px solid ${sel?col.border:C.border2}`,color:sel?col.text:C.navText,padding:"8px 22px",borderRadius:7,cursor:"pointer",fontSize:FS.lead,letterSpacing:"0.04em",fontFamily:"inherit",fontWeight:sel?700:500,touchAction:"manipulation"}}>{t}</button>;
+const sel=form.type===t;
+return <button key={t} onClick={()=>setForm({...form,type:t})} style={{background:sel?C.accent:C.surfaceAlt,border:"none",color:sel?C.onAccent:C.text,padding:"10px 0",flex:1,minHeight:48,borderRadius:999,cursor:"pointer",fontSize:FS.lead,fontFamily:"inherit",fontWeight:sel?600:500,touchAction:"manipulation"}}>{t}</button>;
 })}
 </div>
 </Row>
@@ -2177,30 +2333,28 @@ const gaps=carry.filter(x=>x.L&&x.R).map(x=>({g:Math.abs(Number(x.L)-Number(x.R)
 const avgGapPct=gaps.length?Math.round(gaps.reduce((s,x)=>s+x.p,0)/gaps.length):null;
 return (
 <>
-<div style={{background:C.press,border:`1px solid ${C.pressBorder}`,borderRadius:8,padding:"10px 12px",fontSize:FS.body,color:C.pressText,lineHeight:1.7}}>
+<div style={{background:C.surfaceAlt,border:"none",borderRadius:16,padding:"10px 12px",fontSize:FS.body,color:C.text,lineHeight:1.7}}>
 <strong>Presspass</strong> · 1 clean + pressar per set · ingen progression som standard
 </div>
 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
-<Row label="Set"><input type="number" placeholder="12" value={form.pressSets} onChange={e=>setForm({...form,pressSets:e.target.value})} style={{...IS,width:"100%"}}/></Row>
-<Row label="Press/set"><input type="number" placeholder="3" value={form.pressReps} onChange={e=>setForm({...form,pressReps:e.target.value})} style={{...IS,width:"100%"}}/></Row>
-<Row label="Vila (s)"><input type="text" placeholder="90" value={form.pressRestSec} onChange={e=>setForm({...form,pressRestSec:e.target.value})} style={{...IS,width:"100%"}}/></Row>
+<Row label="Set"><input className="stor" type="number" placeholder="12" value={form.pressSets} onChange={e=>setForm({...form,pressSets:e.target.value})} style={STOR}/></Row>
+<Row label="Press/set"><input className="stor" type="number" placeholder="3" value={form.pressReps} onChange={e=>setForm({...form,pressReps:e.target.value})} style={STOR}/></Row>
+<Row label="Vila (s)"><input className="stor" type="text" placeholder="90" value={form.pressRestSec} onChange={e=>setForm({...form,pressRestSec:e.target.value})} style={STOR}/></Row>
 </div>
 <Row label="Vikt">
 <div style={{display:"flex",gap:8}}>
 {["20","24"].map(w=>(
 <button key={w} onClick={()=>setForm({...form,pressKg:w})} style={{
-background:(form.pressKg||"24")===w?C.accentLight:C.bg,
-border:`2px solid ${(form.pressKg||"24")===w?C.accent:C.border2}`,
-color:(form.pressKg||"24")===w?C.accent:C.muted,
-padding:"7px 20px",borderRadius:6,cursor:"pointer",
-fontSize:FS.lead,fontWeight:(form.pressKg||"24")===w?700:500,touchAction:"manipulation",
+background:(form.pressKg||"24")===w?C.accent:C.surfaceAlt,border:"none",color:(form.pressKg||"24")===w?C.onAccent:C.text,
+padding:"10px 26px",minHeight:48,fontFamily:"inherit",borderRadius:999,cursor:"pointer",
+fontSize:FS.lead,fontWeight:(form.pressKg||"24")===w?600:500,touchAction:"manipulation",
 }}>{w} kg</button>
 ))}
 </div>
 </Row>
 
-<div style={{background:C.panel,border:`1px solid ${C.border}`,borderRadius:8,padding:"11px 13px"}}>
-<div style={{fontSize:FS.small,letterSpacing:"0.1em",textTransform:"uppercase",color:C.muted,fontWeight:700,marginBottom:3}}>Push press — vid vilket set</div>
+<div style={{background:C.surface,border:"none",borderRadius:16,padding:"11px 13px"}}>
+<div style={{fontSize:FS.small,color:C.muted,fontWeight:600,marginBottom:3}}>Push press — vid vilket set</div>
 <div style={{fontSize:FS.micro,color:C.faint,marginBottom:9,lineHeight:1.6}}>Ange setet där du första gången behövde benhjälp på 1, 2 respektive 3 pressar. Lämna tomt om det aldrig hände.</div>
 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
 <Row label="1 PP från set"><input type="number" placeholder="7" value={form.pp1} onChange={e=>setForm({...form,pp1:e.target.value})} style={{...IS,width:"100%"}}/></Row>
@@ -2209,16 +2363,14 @@ fontSize:FS.lead,fontWeight:(form.pressKg||"24")===w?700:500,touchAction:"manipu
 </div>
 </div>
 
-<div style={{background:C.panel,border:`1px solid ${C.border}`,borderRadius:8,padding:"11px 13px"}}>
-<div style={{fontSize:FS.small,letterSpacing:"0.1em",textTransform:"uppercase",color:C.muted,fontWeight:700,marginBottom:6}}>Overhead carry · 20 kg · 2 set per arm</div>
+<div style={{background:C.surface,border:"none",borderRadius:16,padding:"11px 13px"}}>
+<div style={{fontSize:FS.small,color:C.muted,fontWeight:600,marginBottom:6}}>Overhead carry · 20 kg · 2 set per arm</div>
 <div style={{display:"flex",gap:7,marginBottom:9}}>
 {[["match","Höger matchar vänster"],["max","Båda to failure (mätvecka)"]].map(([v,lbl])=>(
 <button key={v} onClick={()=>setForm({...form,carryMode:v})} style={{
-flex:1,background:(form.carryMode||"match")===v?C.accentLight:C.bg,
-border:`2px solid ${(form.carryMode||"match")===v?C.accent:C.border2}`,
-color:(form.carryMode||"match")===v?C.accent:C.muted,
-padding:"7px 8px",borderRadius:6,cursor:"pointer",
-fontSize:FS.small,fontFamily:"inherit",fontWeight:(form.carryMode||"match")===v?700:500,touchAction:"manipulation",
+flex:1,background:(form.carryMode||"match")===v?C.accent:C.surfaceAlt,border:"none",color:(form.carryMode||"match")===v?C.onAccent:C.text,
+padding:"7px 8px",borderRadius:999,cursor:"pointer",
+fontSize:FS.small,fontFamily:"inherit",fontWeight:(form.carryMode||"match")===v?600:500,touchAction:"manipulation",
 }}>{lbl}</button>
 ))}
 </div>
@@ -2235,27 +2387,27 @@ fontSize:FS.small,fontFamily:"inherit",fontWeight:(form.carryMode||"match")===v?
 </div>
 ))}
 {isMax&&avgGapPct!==null&&(
-<div style={{marginTop:6,fontSize:FS.small,color:avgGapPct>15?C.err:avgGapPct>8?C.orange:C.ok,fontWeight:600}}>
+<div style={{marginTop:6,fontSize:FS.small,color:avgGapPct>15?C.err:avgGapPct>8?C.warn:C.ok,fontWeight:600}}>
 Snittgap {avgGapPct} % · {avgGapPct>15?"tydlig sidoskillnad – bevaka":avgGapPct>8?"viss skillnad":"jämnt ✓"}
 </div>
 )}
 </div>
 
 {totalReps>0&&(
-<div style={{background:C.accentLight,border:`1px solid ${C.accentMid}`,borderRadius:7,padding:"10px 14px",display:"flex",gap:18,flexWrap:"wrap"}}>
+<div style={{background:C.accentLight,border:"none",borderRadius:14,padding:"10px 14px",display:"flex",gap:18,flexWrap:"wrap"}}>
 <div>
-<div style={{fontSize:FS.micro,color:C.accentMid,letterSpacing:"0.1em",textTransform:"uppercase",fontWeight:600,marginBottom:2}}>Pressar</div>
-<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:800,color:C.accent}}>{totalReps}</div>
+<div style={{fontSize:FS.micro,color:C.accentMid,fontWeight:600,marginBottom:2}}>Pressar</div>
+<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:650,color:C.accent}}>{totalReps}</div>
 <div style={{fontSize:FS.micro,color:C.accentMid}}>{ps} set × {pr}</div>
 </div>
 <div>
-<div style={{fontSize:FS.micro,color:C.accentMid,letterSpacing:"0.1em",textTransform:"uppercase",fontWeight:600,marginBottom:2}}>Rent till set</div>
-<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:800,color:a?C.accent:C.ok}}>{cleanTo}</div>
+<div style={{fontSize:FS.micro,color:C.accentMid,fontWeight:600,marginBottom:2}}>Rent till set</div>
+<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:650,color:a?C.accent:C.ok}}>{cleanTo}</div>
 <div style={{fontSize:FS.micro,color:C.accentMid}}>{a?`av ${ps}`:"allt rent ✓"}</div>
 </div>
 <div>
-<div style={{fontSize:FS.micro,color:C.accentMid,letterSpacing:"0.1em",textTransform:"uppercase",fontWeight:600,marginBottom:2}}>Push press</div>
-<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:800,color:totalPPcalc?C.orange:C.ok}}>{totalPPcalc}</div>
+<div style={{fontSize:FS.micro,color:C.accentMid,fontWeight:600,marginBottom:2}}>Push press</div>
+<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:650,color:totalPPcalc?C.warn:C.ok}}>{totalPPcalc}</div>
 <div style={{fontSize:FS.micro,color:C.accentMid}}>{totalReps?Math.round(100*totalPPcalc/totalReps):0} % av pressarna</div>
 </div>
 </div>
@@ -2269,37 +2421,35 @@ const dn=abcDensity({...form,type:"ABC"});
 return (
 <>
 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
-<Row label="Antal set"><input type="number" placeholder="t.ex. 18" value={form.sets} onChange={e=>setForm({...form,sets:e.target.value})} style={{...IS,width:"100%"}}/></Row>
+<Row label="Antal set"><input className="stor" type="number" placeholder="18" aria-label="Antal set" value={form.sets} onChange={e=>setForm({...form,sets:e.target.value})} style={STOR}/></Row>
 <Row label="Tid per set">
-<input type="text" placeholder="1:40 eller 100"
+<input className="stor" type="text" placeholder="1:40"
 value={form.abcRaw!==undefined?form.abcRaw:(form.secPerSet?fmtInterval(form.secPerSet):"")}
 onChange={e=>{const raw=e.target.value; setForm({...form,abcRaw:raw,secPerSet:parseInterval(raw)});}}
-style={{...IS,width:"100%"}}/>
+style={STOR}/>
 </Row>
 </div>
 <Row label="Vikt">
 <div style={{display:"flex",gap:8}}>
 {["20","24"].map(w=>(
 <button key={w} onClick={()=>setForm({...form,abcKg:w})} style={{
-background:(form.abcKg||"24")===w?C.accentLight:C.bg,
-border:`2px solid ${(form.abcKg||"24")===w?C.accent:C.border2}`,
-color:(form.abcKg||"24")===w?C.accent:C.muted,
-padding:"7px 20px",borderRadius:6,cursor:"pointer",
-fontSize:FS.lead,fontWeight:(form.abcKg||"24")===w?700:500,touchAction:"manipulation",
+background:(form.abcKg||"24")===w?C.accent:C.surfaceAlt,border:"none",color:(form.abcKg||"24")===w?C.onAccent:C.text,
+padding:"10px 26px",minHeight:48,fontFamily:"inherit",borderRadius:999,cursor:"pointer",
+fontSize:FS.lead,fontWeight:(form.abcKg||"24")===w?600:500,touchAction:"manipulation",
 }}>{w} kg</button>
 ))}
 </div>
 </Row>
 {dn&&(
-<div style={{background:C.accentLight,border:`1px solid ${C.accentMid}`,borderRadius:7,padding:"10px 14px",display:"flex",gap:20,flexWrap:"wrap"}}>
+<div style={{background:C.accentLight,border:"none",borderRadius:14,padding:"10px 14px",display:"flex",gap:20,flexWrap:"wrap"}}>
 <div>
-<div style={{fontSize:FS.micro,color:C.accentMid,letterSpacing:"0.1em",textTransform:"uppercase",fontWeight:600,marginBottom:2}}>Set inom 30 min</div>
-<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:800,color:dn.filled?C.ok:C.orange}}>{dn.setsIn30}<span style={{fontSize:FS.body,color:C.accentMid,fontWeight:500}}>/{dn.capacity}</span></div>
+<div style={{fontSize:FS.micro,color:C.accentMid,fontWeight:600,marginBottom:2}}>Set inom 30 min</div>
+<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:650,color:dn.filled?C.ok:C.warn}}>{dn.setsIn30}<span style={{fontSize:FS.body,color:C.accentMid,fontWeight:500}}>/{dn.capacity}</span></div>
 <div style={{fontSize:FS.micro,color:C.accentMid}}>{dn.filled?"container fylld ✓":"ej fullt"}</div>
 </div>
 <div>
-<div style={{fontSize:FS.micro,color:C.accentMid,letterSpacing:"0.1em",textTransform:"uppercase",fontWeight:600,marginBottom:2}}>Av målet</div>
-<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:800,color:C.accent}}>{dn.goalPct} %</div>
+<div style={{fontSize:FS.micro,color:C.accentMid,fontWeight:600,marginBottom:2}}>Av målet</div>
+<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:650,color:C.accent}}>{dn.goalPct} %</div>
 <div style={{fontSize:FS.micro,color:C.accentMid}}>mot 30 set</div>
 </div>
 </div>
@@ -2315,36 +2465,35 @@ const pauseMin=(form.giantPauses||[]).reduce((s,p)=>s+Number(p.minutes||0),0);
 const estMin=form.giantSets&&form.intervalSec?Math.round((Number(form.giantSets)*Number(form.intervalSec))/60+pauseMin):null;
 return (
 <>
-<div style={{background:C.giant,border:`1px solid ${C.giantBorder}`,borderRadius:8,padding:"10px 12px",fontSize:FS.body,color:C.giantText,lineHeight:1.7}}>
+<div style={{background:C.surfaceAlt,border:"none",borderRadius:16,padding:"10px 12px",fontSize:FS.body,color:C.text,lineHeight:1.7}}>
 <strong>Giant 3.0</strong> · Clean & Press · Autoreglerat · 24 kg
 </div>
 <Row label="Dag-typ">
 <div style={{display:"flex",gap:8}}>
 {[["1","1 rep/set","~45 set"],["2","2 reps/set","~15 set"],["3","3 reps/set","testa"]].map(([d,desc,hint])=>(
 <button key={d} onClick={()=>setForm({...form,giantDay:d})} style={{
-flex:1,background:form.giantDay===d?C.giant:C.bg,
-border:`2px solid ${form.giantDay===d?C.giantBorder:C.border2}`,
-color:form.giantDay===d?C.giantText:C.muted,
-padding:"8px 6px",borderRadius:7,cursor:"pointer",
-fontSize:FS.body,fontFamily:"inherit",fontWeight:form.giantDay===d?700:500,
+flex:1,background:form.giantDay===d?C.accent:C.surfaceAlt,border:"none",
+color:form.giantDay===d?C.onAccent:C.text,
+padding:"8px 6px",borderRadius:999,cursor:"pointer",
+fontSize:FS.body,fontFamily:"inherit",fontWeight:form.giantDay===d?600:500,
 touchAction:"manipulation",textAlign:"center",
 }}>
-<div style={{fontFamily:F.head,fontWeight:800,fontSize:FS.lead}}>Dag {d}</div>
+<div style={{fontFamily:F.head,fontWeight:650,fontSize:FS.lead}}>Dag {d}</div>
 <div style={{fontSize:FS.micro,marginTop:1}}>{desc}</div>
-<div style={{fontSize:FS.micro,marginTop:1,opacity:0.6}}>{hint}</div>
+<div style={{fontSize:FS.micro,marginTop:1,opacity:0.85}}>{hint}</div>
 </button>
 ))}
 </div>
 </Row>
 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
 <Row label="Antal set @ 24 kg">
-<input type="number" placeholder="t.ex. 15" value={form.giantSets} onChange={e=>setForm({...form,giantSets:e.target.value})} style={{...IS,width:"100%"}}/>
+<input className="stor" type="number" placeholder="15" value={form.giantSets} onChange={e=>setForm({...form,giantSets:e.target.value})} style={STOR}/>
 </Row>
 <Row label="Tid per set">
-<input type="text" inputMode="text" placeholder="1:18 eller 78"
+<input className="stor" type="text" inputMode="text" placeholder="1:18"
 value={form.intervalRaw!==undefined?form.intervalRaw:(form.intervalSec?fmtInterval(form.intervalSec):"")}
 onChange={e=>{const raw=e.target.value; setForm({...form,intervalRaw:raw,intervalSec:parseInterval(raw)});}}
-style={{...IS,width:"100%"}}/>
+style={STOR}/>
 </Row>
 </div>
 <Row label="Varav ofullständiga set (valfritt)">
@@ -2368,28 +2517,28 @@ style={{background:"transparent",border:"none",color:C.faint,cursor:"pointer",fo
 </div>
 ))}
 <button onClick={()=>setForm({...form,giantPauses:[...(form.giantPauses||[]),{afterSet:"",minutes:""}]})}
-style={{background:C.bg,border:`1px dashed ${C.border2}`,color:C.muted,padding:"7px 12px",borderRadius:6,cursor:"pointer",fontSize:FS.body,fontFamily:"inherit",alignSelf:"flex-start",touchAction:"manipulation"}}>
+style={{background:C.bg,border:`1px dashed ${C.border2}`,color:C.muted,padding:"7px 12px",borderRadius:999,cursor:"pointer",fontSize:FS.body,fontFamily:"inherit",alignSelf:"flex-start",touchAction:"manipulation"}}>
 + Lägg till paus
 </button>
 </div>
 </Row>
 {(vol>0||estMin)&&(
-<div style={{background:C.giant,border:`1px solid ${C.giantBorder}`,borderRadius:7,padding:"10px 14px",display:"flex",gap:20,flexWrap:"wrap"}}>
+<div style={{background:C.surfaceAlt,border:"none",borderRadius:14,padding:"10px 14px",display:"flex",gap:20,flexWrap:"wrap"}}>
 {vol>0&&<div>
-<div style={{fontSize:FS.micro,color:C.giantMid,letterSpacing:"0.1em",textTransform:"uppercase",fontWeight:600,marginBottom:2}}>Volym</div>
-<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:800,color:C.giantText}}>{vol.toLocaleString("sv-SE")} kg</div>
-<div style={{fontSize:FS.micro,color:C.giantMid}}>{form.giantSets}×{reps}r×{form.giantKg}kg×2</div>
+<div style={{fontSize:FS.micro,color:C.muted,fontWeight:600,marginBottom:2}}>Volym</div>
+<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:650,color:C.text}}>{vol.toLocaleString("sv-SE")} kg</div>
+<div style={{fontSize:FS.micro,color:C.muted}}>{form.giantSets}×{reps}r×{form.giantKg}kg×2</div>
 </div>}
 {estMin&&<div>
-<div style={{fontSize:FS.micro,color:C.giantMid,letterSpacing:"0.1em",textTransform:"uppercase",fontWeight:600,marginBottom:2}}>Passlängd</div>
-<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:800,color:C.giantText}}>{estMin} min</div>
-<div style={{fontSize:FS.micro,color:C.giantMid}}>beräknad</div>
+<div style={{fontSize:FS.micro,color:C.muted,fontWeight:600,marginBottom:2}}>Passlängd</div>
+<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:650,color:C.text}}>{estMin} min</div>
+<div style={{fontSize:FS.micro,color:C.muted}}>beräknad</div>
 </div>}
 {(()=>{const dn=giantDensity({...form,type:"Giant"}); if(!dn) return null; return (
 <div>
-<div style={{fontSize:FS.micro,color:C.giantMid,letterSpacing:"0.1em",textTransform:"uppercase",fontWeight:600,marginBottom:2}}>Reps inom 30 min</div>
-<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:800,color:dn.filled?C.ok:C.orange}}>{dn.reps30}</div>
-<div style={{fontSize:FS.micro,color:C.giantMid}}>{dn.setsIn30} av {dn.capacity} set{dn.filled?" ✓":" – ej fullt"}</div>
+<div style={{fontSize:FS.micro,color:C.muted,fontWeight:600,marginBottom:2}}>Reps inom 30 min</div>
+<div style={{fontFamily:F.head,fontSize:FS.title,fontWeight:650,color:dn.filled?C.ok:C.warn}}>{dn.reps30}</div>
+<div style={{fontSize:FS.micro,color:C.muted}}>{dn.setsIn30} av {dn.capacity} set{dn.filled?" ✓":" – ej fullt"}</div>
 </div>
 );})()}
 </div>
@@ -2408,17 +2557,17 @@ style={{background:C.bg,border:`1px dashed ${C.border2}`,color:C.muted,padding:"
 <Row label="Känsla">
 <div style={{display:"flex",gap:8}}>
 {FEELINGS.map((f,i)=>(
-<button key={i} onClick={()=>setForm({...form,feeling:i})} style={{background:form.feeling===i?C.accentLight:C.bg,border:`2px solid ${form.feeling===i?C.accent:C.border}`,borderRadius:7,padding:"7px 11px",cursor:"pointer",fontSize:FS.title,opacity:form.feeling===i?1:0.35,touchAction:"manipulation"}} title={FEELING_LABELS[i]}>{f}</button>
+<button key={i} onClick={()=>setForm({...form,feeling:i})} style={{background:form.feeling===i?C.band:"transparent",border:"none",borderRadius:999,width:52,height:52,padding:0,cursor:"pointer",fontSize:FS.title,opacity:form.feeling===i?1:0.65,touchAction:"manipulation"}} title={FEELING_LABELS[i]}>{f}</button>
 ))}
 </div>
 </Row>
 <Row label={`Sömn — ${sleepLabel(form.sleep)}`}><Slider value={form.sleep} onChange={v=>setForm({...form,sleep:v})} labels={["~4h","","~6h","","8h+"]} accent={C.accent}/></Row>
-<Row label={`Stress — ${stressLabel(form.stress)}`}><Slider value={form.stress} onChange={v=>setForm({...form,stress:v})} labels={["Låg","","Medel","","Hög"]} accent={C.orange}/></Row>
+<Row label={`Stress — ${stressLabel(form.stress)}`}><Slider value={form.stress} onChange={v=>setForm({...form,stress:v})} labels={["Låg","","Medel","","Hög"]} accent={C.accent}/></Row>
 
 <Row label="Kropp — besvär eller notering"><textarea value={form.bodyLog} onChange={e=>setForm({...form,bodyLog:e.target.value})} placeholder="t.ex. revbenen ok, ingenting..." rows={2} style={{...IS,resize:"vertical"}}/></Row>
 <Row label="Anteckningar"><textarea value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} placeholder="Fritext..." rows={2} style={{...IS,resize:"vertical"}}/></Row>
 
-<button onClick={handleSubmit} style={{background:C.accent,border:"none",color:"#fff",padding:"14px 28px",borderRadius:9,cursor:"pointer",fontFamily:F.head,fontWeight:700,fontSize:FS.title,letterSpacing:"0.04em",marginTop:4,touchAction:"manipulation"}}>
+<button onClick={handleSubmit} style={{...primary,fontSize:FS.title,minHeight:58,marginTop:4}}>
 {saving?"Sparar…":form.id?"Spara ändringar":"Spara pass"}
 </button>
 </div>
@@ -2451,13 +2600,11 @@ return (
 const n=allLogsSorted.filter(l=>l.type===v).length;
 return (
 <button key={v} onClick={()=>setTrendType(v)} style={{
-background:v===act?C.accent:C.surface,
-border:`1px solid ${v===act?C.accent:C.border2}`,
-color:v===act?"#fff":C.muted,
-padding:"8px 16px",borderRadius:7,cursor:"pointer",
-fontSize:FS.body,fontFamily:F.head,fontWeight:v===act?800:600,
+background:v===act?C.accent:C.surfaceAlt,border:"none",color:v===act?C.onAccent:C.text,
+padding:"8px 16px",borderRadius:999,cursor:"pointer",
+fontSize:FS.body,fontFamily:F.head,fontWeight:v===act?650:600,
 touchAction:"manipulation",
-}}>{lbl} <span style={{opacity:0.65,fontSize:FS.small,fontWeight:500}}>{n}</span></button>
+}}>{lbl} <span style={{opacity:0.8,fontSize:FS.small,fontWeight:500}}>{n}</span></button>
 );
 })}
 </div>
@@ -2474,16 +2621,16 @@ if (shown!=="ABC") return null;
 const all = allLogsSorted.filter(l=>l.type==="ABC").map(l=>({l, d:abcDensity(l)})).filter(x=>x.d);
 if (all.length===0) return (
 <>
-<div style={{...labelStyle,fontSize:FS.small,paddingBottom:6,borderBottom:`1px solid ${C.border}`}}>ABC — Set inom 30 min</div>
+<div style={{fontSize:FS.big,fontWeight:650,letterSpacing:"-0.02em",color:C.text,marginTop:10}}>ABC — Set inom 30 min</div>
 <Empty text="Logga ABC-pass med antal set och tid per set för att se trend"/>
 </>
 );
 
 /* 20 och 24 kg är olika pass – aldrig samma serie */
-const groups = [["24","24 kg · huvudspår",C.accent],["20","20 kg · mönster",C.giantStrong]];
+const groups = [["24","24 kg · huvudspår",C.accent],["20","20 kg · mönster",C.chartBlue]];
 return (
 <>
-<div style={{...labelStyle,fontSize:FS.small,paddingBottom:6,borderBottom:`1px solid ${C.border}`}}>ABC — Set inom 30 min</div>
+<div style={{fontSize:FS.big,fontWeight:650,letterSpacing:"-0.02em",color:C.text,marginTop:10}}>ABC — Set inom 30 min</div>
 
 {groups.map(([kg,label,col])=>{
 const rows = all.filter(x=>String(x.l.abcKg||"24")===kg);
@@ -2494,18 +2641,18 @@ const filled = okRows.length;
 const isMain = kg==="24";
 return (
 <div key={kg} style={{display:"flex",flexDirection:"column",gap:12}}>
-<div style={{background:isMain?C.accentLight:C.giant,border:`1px solid ${isMain?C.accentMid:C.giantBorder}`,borderRadius:10,padding:"13px 16px"}}>
-<div style={{fontFamily:F.head,fontWeight:800,fontSize:FS.lead,color:col,marginBottom:6}}>{label}</div>
+<div style={{background:isMain?C.accentLight:C.giant,border:"none",borderRadius:18,padding:"13px 16px"}}>
+<div style={{fontFamily:F.head,fontWeight:650,fontSize:FS.lead,color:C.text,marginBottom:6}}>{label}</div>
 <div style={{display:"flex",alignItems:"baseline",gap:10,flexWrap:"wrap"}}>
-<div style={{fontFamily:F.head,fontWeight:800,fontSize:FS.big,color:col}}>{best}<span style={{fontSize:FS.lead,opacity:0.6,fontWeight:500}}>/30</span></div>
-<div style={{fontSize:FS.small,color:col,lineHeight:1.6}}>
+<div style={{fontFamily:F.head,fontWeight:650,fontSize:FS.big,color:C.text}}>{best}<span style={{fontSize:FS.lead,color:C.muted,fontWeight:500}}>/30</span></div>
+<div style={{fontSize:FS.small,color:C.muted,lineHeight:1.6}}>
 bästa hittills · <strong>{Math.round(100*best/30)} %</strong> av målet
 </div>
 </div>
-<div style={{marginTop:6,height:7,background:"rgba(255,255,255,0.7)",borderRadius:4,overflow:"hidden"}}>
-<div style={{width:`${Math.min(100,100*best/30)}%`,height:"100%",background:col,borderRadius:4}}/>
+<div style={{marginTop:6,height:7,background:C.surfaceAlt,borderRadius:10,overflow:"hidden"}}>
+<div style={{width:`${Math.min(100,100*best/30)}%`,height:"100%",background:col,borderRadius:10}}/>
 </div>
-<div style={{fontSize:FS.small,color:col,opacity:0.8,marginTop:7,lineHeight:1.7}}>
+<div style={{fontSize:FS.small,color:C.muted,marginTop:7,lineHeight:1.7}}>
 {filled} av {rows.length} pass fyllde containern.
 </div>
 </div>
@@ -2516,16 +2663,16 @@ data={rows.filter(x=>x.d.filled).map(x=>({label:`${shortDate(x.l.date)} ${fmtInt
 color={col} max={30} target={30} targetLabel="mål 30"/>
 )}
 
-<div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"13px 16px"}}>
+<div style={{background:C.surface,border:"none",borderRadius:18,padding:"13px 16px"}}>
 <div style={{display:"grid",gridTemplateColumns:isDesktop?"repeat(auto-fit,minmax(320px,1fr))":"1fr",gap:"4px 24px"}}>
 {rows.map((x,i)=>(
 <div key={i} style={{fontSize:FS.small,color:C.muted,fontFamily:F.body,lineHeight:1.8,display:"flex",gap:6,alignItems:"baseline"}}>
-<span style={{color:x.d.filled?col:C.orange,fontWeight:700,minWidth:8}}>{x.d.filled?"·":"✕"}</span>
+<span style={{color:x.d.filled?col:C.warn,fontWeight:600,minWidth:8}}>{x.d.filled?"·":"✕"}</span>
 <span style={{minWidth:52,color:C.faint}}>{shortDate(x.l.date)}</span>
-<span><strong style={{color:x.d.filled?C.text:C.orange,fontSize:FS.body}}>{x.d.setsIn30}</strong>
+<span><strong style={{color:x.d.filled?C.text:C.warn,fontSize:FS.body}}>{x.d.setsIn30}</strong>
 <span style={{color:C.faint}}> set à {fmtInterval(x.d.intervalSec)} · {x.d.workMin} min</span>
 {x.l.startTime&&<span style={{color:C.faint}}> · {x.l.startTime}</span>}
-{!x.d.filled&&<span style={{color:C.orange}}> · räknas ej</span>}
+{!x.d.filled&&<span style={{color:C.warn}}> · räknas ej</span>}
 </span>
 </div>
 ))}
@@ -2535,7 +2682,7 @@ color={col} max={30} target={30} targetLabel="mål 30"/>
 );
 })}
 
-<div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"12px 14px",fontSize:FS.small,color:C.muted,lineHeight:1.8}}>
+<div style={{background:C.surface,border:"none",borderRadius:18,padding:"12px 14px",fontSize:FS.small,color:C.muted,lineHeight:1.8}}>
 20 kg och 24 kg är olika pass och jämförs aldrig i samma serie. Containern är alltid 30 min – enda variabeln är antal set, intervallet följer (1800 ÷ set).
 Tid på dygnet visas vid varje punkt: det är den variabel som oftast förklarar skillnader mellan pass.
 <div style={{marginTop:6,paddingTop:6,borderTop:`1px solid ${C.border}`}}>
@@ -2555,7 +2702,7 @@ if (shown!=="Giant") return null;
 const gLogs = allLogsSorted.filter(l=>l.type==="Giant").map(l=>({l, d:giantDensity(l)})).filter(x=>x.d);
 if (gLogs.length===0) return (
 <>
-<div style={{...labelStyle,fontSize:FS.small,paddingBottom:6,borderBottom:`1px solid ${C.border}`}}>Giant 3.0 – Densitet</div>
+<div style={{fontSize:FS.big,fontWeight:650,letterSpacing:"-0.02em",color:C.text,marginTop:10}}>Giant 3.0 – Densitet</div>
 <Empty text="Logga Giant-pass med intervall och antal set för att se trend"/>
 </>
 );
@@ -2565,9 +2712,9 @@ const dayName = {"1":"Dag 1 · 1 rep/set","2":"Dag 2 · 2 reps/set","3":"Dag 3 �
 
 return (
 <>
-<div style={{...labelStyle,fontSize:FS.small,paddingBottom:6,borderBottom:`1px solid ${C.border}`}}>Giant 3.0 – Set inom 30 min</div>
+<div style={{fontSize:FS.big,fontWeight:650,letterSpacing:"-0.02em",color:C.text,marginTop:10}}>Giant 3.0 – Set inom 30 min</div>
 
-<div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"11px 14px",fontSize:FS.small,color:C.muted,lineHeight:1.8}}>
+<div style={{background:C.surface,border:"none",borderRadius:18,padding:"11px 14px",fontSize:FS.small,color:C.muted,lineHeight:1.8}}>
 <strong style={{color:C.text}}>{filled} av {gLogs.length} pass</strong> fyllde 30-minutersbehållaren.
 Endast dessa bildar trendlinjen. Övriga visas som ✕ på den nivå de nådde.
 </div>
@@ -2577,16 +2724,16 @@ const rows = gLogs.filter(x=>String(x.l.giantDay)===day);
 if (rows.length===0) return null;
 const maxV = Math.max(10, ...rows.map(x=>x.d.setsIn30));
 return (
-<div key={day} style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:12,padding:"18px 20px 14px",boxShadow:`0 1px 3px ${C.shadow}`}}>
-<div style={{fontFamily:F.head,fontWeight:800,fontSize:FS.lead,color:C.giantText,marginBottom:12}}>{dayName[day]}</div>
+<div key={day} style={{background:C.surface,border:"none",borderRadius:18,padding:"18px 20px 14px"}}>
+<div style={{fontFamily:F.head,fontWeight:650,fontSize:FS.lead,color:C.text,marginBottom:12}}>{dayName[day]}</div>
 {(()=>{
 /* Storlekar per plattform. Mobil skalas ned (~0,55x), desktop upp (~1,45x),
    så viewBox-värdena måste kompensera för att ge samma synliga storlek. */
-const FS = isDesktop
+const MT = isDesktop
 ? {val:13, cross:12, tick:11, date:11, dot:4.5, stroke:1.9, crossArm:4.5, padT:32, padB:36, padL:44, padR:28}
-: {val:21, cross:18, tick:16, date:18, dot:6.5, stroke:2.8, crossArm:6.5, padT:48, padB:54, padL:64, padR:40};
-const W=720, H=isDesktop?200:250;
-const PADL=FS.padL, PADR=FS.padR, PADT=FS.padT, PADB=FS.padB;
+: {val:29, cross:27, tick:26, date:27, dot:7, stroke:3.2, crossArm:7, padT:54, padB:64, padL:62, padR:40};
+const W=720, H=isDesktop?200:310;
+const PADL=MT.padL, PADR=MT.padR, PADT=MT.padT, PADB=MT.padB;
 const n=rows.length;
 /* Skala till jämnt tal ovanför högsta värdet */
 const top = Math.max(5, Math.ceil(maxV/5)*5);
@@ -2599,44 +2746,44 @@ return (
 <svg viewBox={`0 0 ${W} ${H}`} style={{width:"100%",height:"auto",display:"block"}}>
 <defs>
 <linearGradient id={`gg${day}`} x1="0" y1="0" x2="0" y2="1">
-<stop offset="0%" stopColor={C.giantStrong} stopOpacity="0.16"/>
-<stop offset="100%" stopColor={C.giantStrong} stopOpacity="0"/>
+<stop offset="0%" stopColor={C.giant} stopOpacity="0.16"/>
+<stop offset="100%" stopColor={C.giant} stopOpacity="0"/>
 </linearGradient>
 </defs>
 {ticks.map((t,ti)=>(
 <g key={ti}>
 <line x1={PADL} y1={y(t)} x2={W-PADR} y2={y(t)}
 stroke={C.border} strokeWidth={t===0?1:0.6} strokeDasharray={t===0?"":"3 4"}/>
-<text x={PADL-10} y={y(t)+FS.tick*0.35} textAnchor="end" fontSize={FS.tick} fill={C.faint} fontFamily={F.body}>{t}</text>
+<text x={PADL-10} y={y(t)+MT.tick*0.35} textAnchor="end" fontSize={MT.tick} fill={C.faint} fontFamily={F.body}>{t}</text>
 </g>
 ))}
 {done.length>1&&(
 <path d={`${line} L${x(done[done.length-1].i).toFixed(1)},${y(0)} L${x(done[0].i).toFixed(1)},${y(0)} Z`} fill={`url(#gg${day})`}/>
 )}
-{done.length>1&&<path d={line} fill="none" stroke={C.giantStrong} strokeWidth={FS.stroke} strokeLinejoin="round" strokeLinecap="round"/>}
+{done.length>1&&<path d={line} fill="none" stroke={C.giant} strokeWidth={MT.stroke} strokeLinejoin="round" strokeLinecap="round"/>}
 {rows.map((r,i)=>r.d.filled?(
 <g key={i}>
-<circle cx={x(i)} cy={y(r.d.setsIn30)} r={FS.dot} fill={C.surface} stroke={C.giantStrong} strokeWidth={FS.stroke}/>
-<text x={x(i)} y={y(r.d.setsIn30)-FS.dot-6} textAnchor="middle" fontSize={FS.val} fill={C.giantStrong}
-fontFamily={F.head} fontWeight="800">{r.d.setsIn30}</text>
+<circle cx={x(i)} cy={y(r.d.setsIn30)} r={MT.dot} fill={C.surface} stroke={C.giant} strokeWidth={MT.stroke}/>
+<text x={x(i)} y={y(r.d.setsIn30)-MT.dot-6} textAnchor="middle" fontSize={MT.val} fill={C.text}
+fontFamily={F.head} fontWeight="650">{r.d.setsIn30}</text>
 </g>
 ):(
 <g key={i}>
-<line x1={x(i)-FS.crossArm} y1={y(r.d.setsIn30)-FS.crossArm} x2={x(i)+FS.crossArm} y2={y(r.d.setsIn30)+FS.crossArm} stroke={C.orange} strokeWidth={FS.stroke} strokeLinecap="round"/>
-<line x1={x(i)+FS.crossArm} y1={y(r.d.setsIn30)-FS.crossArm} x2={x(i)-FS.crossArm} y2={y(r.d.setsIn30)+FS.crossArm} stroke={C.orange} strokeWidth={FS.stroke} strokeLinecap="round"/>
-<text x={x(i)} y={y(r.d.setsIn30)-FS.crossArm-6} textAnchor="middle" fontSize={FS.cross} fill={C.orange}
-fontFamily={F.head} fontWeight="700">{r.d.setsIn30}</text>
+<line x1={x(i)-MT.crossArm} y1={y(r.d.setsIn30)-MT.crossArm} x2={x(i)+MT.crossArm} y2={y(r.d.setsIn30)+MT.crossArm} stroke={C.warn} strokeWidth={MT.stroke} strokeLinecap="round"/>
+<line x1={x(i)+MT.crossArm} y1={y(r.d.setsIn30)-MT.crossArm} x2={x(i)-MT.crossArm} y2={y(r.d.setsIn30)+MT.crossArm} stroke={C.warn} strokeWidth={MT.stroke} strokeLinecap="round"/>
+<text x={x(i)} y={y(r.d.setsIn30)-MT.crossArm-6} textAnchor="middle" fontSize={MT.cross} fill={C.warn}
+fontFamily={F.head} fontWeight="600">{r.d.setsIn30}</text>
 </g>
 ))}
 {(()=>{
-const perLabel = isDesktop ? 78 : 118;
+const perLabel = isDesktop ? 78 : 170;
 const maxLabels = Math.max(2, Math.floor((W-PADL-PADR)/perLabel));
 const step = n<=maxLabels ? 1 : Math.ceil(n/maxLabels);
 const show = i => n<=2 || i===0 || i===n-1 || (i%step===0 && i<n-Math.ceil(step*0.6));
 return rows.map((r,i)=>show(i)?(
-<text key={i} x={x(i)} y={H-FS.padB*0.28}
+<text key={i} x={x(i)} y={H-MT.padB*0.28}
 textAnchor={n>1&&i===0?"start":n>1&&i===n-1?"end":"middle"}
-fontSize={FS.date} fill={C.muted} fontFamily={F.body}>{shortDate(r.l.date)}</text>
+fontSize={MT.date} fill={C.muted} fontFamily={F.body}>{shortDate(r.l.date)}</text>
 ):null);
 })()}
 </svg>
@@ -2645,13 +2792,13 @@ fontSize={FS.date} fill={C.muted} fontFamily={F.body}>{shortDate(r.l.date)}</tex
 <div style={{marginTop:12,paddingTop:12,borderTop:`1px solid ${C.border}`,display:"grid",gridTemplateColumns:isDesktop?"repeat(auto-fit,minmax(330px,1fr))":"1fr",gap:"4px 24px"}}>
 {rows.map((r,i)=>(
 <div key={i} style={{fontSize:FS.small,color:C.muted,fontFamily:F.body,lineHeight:1.8,display:"flex",gap:6,alignItems:"baseline"}}>
-<span style={{color:r.d.filled?C.giantStrong:C.orange,fontWeight:700,minWidth:8}}>{r.d.filled?"·":"✕"}</span>
+<span style={{color:r.d.filled?C.giant:C.warn,fontWeight:600,minWidth:8}}>{r.d.filled?"·":"✕"}</span>
 <span style={{minWidth:52,color:C.faint}}>{shortDate(r.l.date)}</span>
-<span><strong style={{color:r.d.filled?C.giantText:C.orange,fontSize:FS.body}}>{r.d.setsIn30}/{r.d.capacity}</strong>
+<span><strong style={{color:r.d.filled?C.text:C.warn,fontSize:FS.body}}>{r.d.setsIn30}/{r.d.capacity}</strong>
 <span style={{color:C.faint}}> set à {fmtInterval(r.d.intervalSec)} = </span>
-<strong style={{color:r.d.filled?C.giantText:C.orange}}>{r.d.reps30}</strong>
+<strong style={{color:r.d.filled?C.text:C.warn}}>{r.d.reps30}</strong>
 <span style={{color:C.faint}}> reps · {r.d.workMin} min{r.d.setsOver30>0?` · +${r.d.setsOver30}`:""}</span>
-{!r.d.filled&&<span style={{color:C.orange}}> · räknas ej</span>}
+{!r.d.filled&&<span style={{color:C.warn}}> · räknas ej</span>}
 </span>
 </div>
 ))}
@@ -2709,31 +2856,29 @@ const has = k => rows.filter(r=>r[k]!==null).length >= 1;
 
 return (
 <>
-<div style={{...labelStyle,fontSize:FS.small,paddingBottom:6,borderBottom:`1px solid ${C.border}`,marginTop:8}}>❤️ Puls – Motorn</div>
+<div style={{fontSize:FS.big,fontWeight:650,letterSpacing:"-0.02em",color:C.text,marginTop:10}}>Puls – Motorn</div>
 
 {keys.length>1&&(
 <div style={{display:"flex",gap:7,flexWrap:"wrap"}}>
 {keys.map(g=>(
 <button key={g} onClick={()=>setHrGroup(g)} style={{
-background:g===active?C.accent:C.surface,
-border:`1px solid ${g===active?C.accent:C.border2}`,
-color:g===active?"#fff":C.muted,
-padding:"7px 14px",borderRadius:7,cursor:"pointer",
-fontSize:FS.body,fontFamily:"inherit",fontWeight:g===active?700:500,
+background:g===active?C.accent:C.surfaceAlt,border:"none",color:g===active?C.onAccent:C.text,
+padding:"7px 14px",borderRadius:999,cursor:"pointer",
+fontSize:FS.body,fontFamily:"inherit",fontWeight:g===active?600:500,
 touchAction:"manipulation",
-}}>{groupLabel(g)} <span style={{opacity:0.65,fontSize:FS.small}}>{groups[g].length}</span></button>
+}}>{groupLabel(g)} <span style={{opacity:0.8,fontSize:FS.small}}>{groups[g].length}</span></button>
 ))}
 </div>
 )}
 
-<div style={{background:C.pulseBg,border:`1px solid ${C.pulseBorder}`,borderRadius:9,padding:"10px 14px",fontSize:FS.small,color:C.pulse,lineHeight:1.7}}>
+<div style={{background:C.surfaceAlt,border:"none",borderRadius:16,padding:"10px 14px",fontSize:FS.small,color:C.text,lineHeight:1.7}}>
 Visar <strong>{groupLabel(active)}</strong> · {sel.length} pass med pulsdata.
 Dagtyper jämförs aldrig med varandra – belastningen är olika, så måtten är inte jämförbara mellan dem.
 {sel.length===1&&" Trenden blir läsbar från två pass och uppåt."}
-{hrSkipped>0&&<div style={{marginTop:5,paddingTop:5,borderTop:`1px solid ${C.pulseBorder}`}}>
+{hrSkipped>0&&<div style={{marginTop:5,paddingTop:5,borderTop:`1px solid ${C.border}`}}>
 {hrSkipped} pass med pulsdata nådde inte 28 min arbete och visas inte här – kortare pass hinner inte utveckla platå eller drift på jämförbart sätt.
 </div>}
-<div style={{marginTop:6,paddingTop:6,borderTop:`1px solid ${C.pulseBorder}`}}>
+<div style={{marginTop:6,paddingTop:6,borderTop:`1px solid ${C.border}`}}>
 Eftersom du ökar belastningen varje pass förbättras inget mått automatiskt – du jobbar alltid mot din gräns, och även set 10 kommer tidigare när intervallet kortas. Jämför därför bara pass med <strong>samma intervall</strong>. Vill du ha ett rent svar: upprepa ett tidigare pass exakt.
 </div>
 </div>
@@ -2768,7 +2913,7 @@ color={C.accent} max={45} lowerIsBetter/>
 {has("ceilPct")&&(<>
 <ChartBlock title="Platå — hur långt in i passet pulsen slutar stiga (%)"
 data={rows.filter(r=>r.ceilPct!==null).map(r=>({label:r.label,val:r.ceilPct}))}
-color={C.giantStrong} max={100} target={70} targetLabel="senare = bättre"/>
+color={C.chartTeal} max={100} target={70} targetLabel="senare = bättre"/>
 <Note>Ska <em>stiga</em>. Första set som når passets högsta nivå och stannar där — punkten där arbete och återhämtning når jämvikt. Nivån är passtypsspecifik, inte din maxpuls.</Note>
 </>)}
 
@@ -2781,7 +2926,7 @@ color={C.pulse} max={180} lowerIsBetter/>
 
 <ChartBlock title="Snittpuls under arbetet (bpm)"
 data={rows.map(r=>({label:r.label,val:r.avg}))}
-color={C.pulseMid} max={180}/>
+color={C.pulse} max={180}/>
 <Note>Beskrivande snarare än värderande — påverkas av både intensitet och passets längd. Räknas inom arbetsfönstret.</Note>
 </>
 );
@@ -2791,14 +2936,14 @@ color={C.pulseMid} max={180}/>
 })()}
 
 {/* ── KROPPSLOGG ── */}
-<div style={{...labelStyle,fontSize:FS.small,paddingBottom:6,borderBottom:`1px solid ${C.border}`,marginTop:8}}>Kroppslogg</div>
+<div style={{fontSize:FS.big,fontWeight:650,letterSpacing:"-0.02em",color:C.text,marginTop:10}}>Kroppslogg</div>
 {logs.filter(l=>l.bodyLog).length===0?
 <Empty text="Inga kroppsnoteringar ännu"/>:
-<div style={{background:C.surface,border:`1px solid ${C.border}`,borderRadius:10,padding:"14px 16px",boxShadow:`0 1px 3px ${C.shadow}`}}>
+<div style={{background:C.surface,border:"none",borderRadius:18,padding:"14px 16px"}}>
 {logs.filter(l=>l.bodyLog).map(l=>(
 <div key={l.id} style={{marginBottom:10,paddingBottom:8,borderBottom:`1px solid ${C.border}`}}>
 <span style={{fontSize:FS.small,color:C.muted}}>{formatDate(l.date)} · {l.type}</span>
-<p style={{fontSize:FS.body,color:C.orange,marginTop:3,lineHeight:1.5}}>{l.bodyLog}</p>
+<p style={{fontSize:FS.body,color:C.warn,marginTop:3,lineHeight:1.5}}>{l.bodyLog}</p>
 </div>
 ))}
 </div>
@@ -2811,6 +2956,7 @@ color={C.pulseMid} max={180}/>
 {view==="settings"&&<SettingsView logs={logs} onImport={handleImport} goals={goals} onSaveGoals={saveGoals} onSaveHR={saveHR} onSetStart={saveHrStart}/>}
 </div>
 </div>
+</div>
 );
 }
 
@@ -2818,22 +2964,24 @@ window.__startHub = () => ReactDOM.createRoot(document.getElementById("root")).r
 </script>
 
 <style>
-  .hubauth { min-height: 100dvh; display: grid; place-items: center; padding: 24px; font-family: "DM Mono", ui-monospace, monospace; color: #3A2010; }
+  .hubauth { min-height: 100dvh; display: grid; place-items: center; padding: 24px; font-family: "Lexend", system-ui, sans-serif; color: var(--ink); background: var(--bg); }
   .hubauth form { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 8px; }
-  .hubauth h1 { font-family: Syne, sans-serif; font-weight: 800; font-size: 34px; margin-bottom: 4px; }
-  .hubauth p { font-size: 13px; color: #6B5444; margin-bottom: 6px; line-height: 1.5; }
-  .hubauth label { font-size: 12px; color: #6B5444; margin-top: 4px; }
-  .hubauth input { font: inherit; font-size: 16px; padding: 11px 12px; border: 1px solid #D8C8B6; border-radius: 8px; background: #FDF8F3; color: #3A2010; }
-  .hubauth button.main { margin-top: 10px; height: 48px; border: 0; border-radius: 8px; background: #3A2010; color: #FDF5EE; font: inherit; font-size: 15px; font-weight: 500; cursor: pointer; }
+  .hubauth img { width: 76px; height: 76px; border-radius: 19px; margin-bottom: 8px; }
+  .hubauth h1 { font-weight: 650; font-size: 36px; letter-spacing: -.025em; line-height: 1.05; }
+  .hubauth p { font-size: 15px; color: var(--mut); margin-bottom: 6px; line-height: 1.5; }
+  .hubauth label { font-size: 14px; font-weight: 600; color: var(--ink2); margin-top: 4px; }
+  .hubauth input { font: inherit; font-size: 17px; padding: 11px 13px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--white); color: var(--ink); }
+  .hubauth button.main { margin-top: 10px; min-height: 50px; border: 0; border-radius: 999px; background: var(--forest); color: var(--onforest); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; }
   .hubauth button.main:disabled { opacity: .6; }
   .hubauth .row { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
-  .hubauth .lnk { border: 0; background: none; font: inherit; font-size: 13px; color: #C47C4C; padding: 6px 0; cursor: pointer; }
-  .hubauth .msg { min-height: 18px; font-size: 13px; color: #A0402A; }
+  .hubauth .lnk { border: 0; background: none; font: inherit; font-size: 14px; color: var(--ink2); padding: 10px 0; cursor: pointer; }
+  .hubauth .msg { min-height: 18px; font-size: 14px; color: var(--warn); }
   .hubauth[hidden], .hubauth [hidden], #root[hidden] { display: none !important; }
 </style>
 <div class="hubauth" id="hubauth" hidden>
   <form id="hubform" autocomplete="on">
-    <h1>Träningshub</h1>
+    <img src="lib/ikon.svg" alt="">
+    <h1>Friggan</h1>
     <p id="hubsub">Logga in.</p>
     <label for="hubemail">E-post</label>
     <input id="hubemail" type="email" autocomplete="username" required value="per.ringqvist@amphi.se">

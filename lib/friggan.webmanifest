@@ -1,0 +1,23 @@
+{
+ "name": "Friggan",
+ "short_name": "Friggan",
+ "lang": "sv",
+ "start_url": "../",
+ "scope": "../",
+ "display": "standalone",
+ "background_color": "#EDE6D9",
+ "theme_color": "#D3E0D2",
+ "icons": [
+  {
+   "src": "ikon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "ikon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
