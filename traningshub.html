@@ -161,7 +161,7 @@ return (
 </g>
 );
 }
-/* Snö i tre storlekar. De stora faller fortast, så att det blir djup. Visas på vintern, aldrig i Logga. */
+/* Snö i tre storlekar. De stora faller fortast, så att det blir djup. Visas på vintern, glesare i Logga. */
 const FLINGOR = (()=>{
 const r = slump(2912), typ = [[3,30,0.7],[5,22,0.85],[8,16,0.9]];
 return Array.from({length:30},(_,i)=>{
@@ -169,8 +169,8 @@ const [d,tid,o] = typ[i%6<3?0:i%6<5?1:2], fart = tid*(0.85+r()*0.35);
 return {left:`${(r()*100).toFixed(1)}%`,width:d,height:d,opacity:o,animationDuration:`${fart.toFixed(1)}s`,animationDelay:`-${(r()*fart).toFixed(1)}s`,"--vaj":`${(6+r()*16).toFixed(0)}px`};
 });
 })();
-const Snofall = React.memo(function Snofall() {
-return <div className="sno" aria-hidden="true">{FLINGOR.map((f,i)=><i key={i} style={f}/>)}</div>;
+const Snofall = React.memo(function Snofall({antal}) {
+return <div className="sno" aria-hidden="true">{FLINGOR.slice(0,antal).map((f,i)=><i key={i} style={f}/>)}</div>;
 });
 function Lykta({x, y}) {
 return (
@@ -1053,11 +1053,16 @@ const POLAR_ANNAT = /RUNNING|CYCLING|WALKING|HIKING|SWIMMING/i;
 const DRAFT_KEY = "form-draft";
 const HABITS_KEY = "daily-habits";
 
-/* Dagliga rutiner – lägg bara till en rad här för att följa något nytt */
-const HABITS = [
-{id:"wrist", icon:"🤲", label:"Handled", short:"Handled"},
-{id:"knee",  icon:"🦵", label:"Höft/glute", short:"Höft"},
-{id:"zone2", icon:"🚴", label:"Zon 2",   short:"Zon 2"},
+/* Rutinerna ligger i app_state under "routines" och byts i appen eller av en Claude-chatt, inte här.
+   Listan nedan är bara utgångsläget. Bockarna ligger per dag och id i "daily-habits". Högst två pågår samtidigt. */
+const ROUTINES_KEY = "routines";
+const MAX_ROUTINES = 2;
+const ROUTINES_START = [
+{id:"carry", name:"Bottoms-up carry", dose:"4 × 60 s", goal:3, start:"2026-12-29", end:null},
+{id:"lunge", name:"Bakåtutfall", dose:"2 × 8 per ben, vänster först", goal:3, start:"2026-12-29", end:null},
+{id:"knee", name:"Höft/glute", dose:"", goal:3, start:"2026-08-01", end:"2026-12-28"},
+{id:"wrist", name:"Handled", dose:"", goal:3, start:"2026-07-27", end:"2026-12-28"},
+{id:"zone2", name:"Zon 2", dose:"", goal:3, start:"2026-08-02", end:"2026-12-28"},
 ];
 
 const IS = {
@@ -1996,103 +2001,95 @@ Radera
 }
 
 
-/* ══ DAGLIGA RUTINER ══ */
-function HabitsView({habits, onToggle, isDesktop}) {
-const DAYS = 28;
-const today = new Date();
-const pad = n => String(n).padStart(2,"0");
-const dstr = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-const days = [];
-for (let i=0;i<DAYS;i++) {
-const d = new Date(today);
-d.setDate(today.getDate()-i);
-days.push(dstr(d));
-}
-const WD = ["sön","mån","tis","ons","tor","fre","lör"];
-const MO = ["jan","feb","mar","apr","maj","jun","jul","aug","sep","okt","nov","dec"];
-const fmt = ds => {
-const d = new Date(ds+"T12:00:00");
-return {wd:WD[d.getDay()], day:d.getDate(), mon:MO[d.getMonth()]};
-};
-const on = (ds,hid) => !!(habits[ds]&&habits[ds][hid]);
-
-/* Antal senaste 7 respektive 28 dagarna */
-const count = (hid,n) => days.slice(0,n).filter(ds=>on(ds,hid)).length;
-/* Dagar sedan senast */
-const daysSince = hid => {
-for (let i=0;i<days.length;i++) if (on(days[i],hid)) return i;
-return null;
-};
-
-const cell = 40;
+/* ══ RUTINER ══ Högst två åt gången, med mål per vecka. */
+function RoutineForm({start, onSave, onCancel, onEnd}) {
+const [name,setName]=useState(start?.name||""), [dose,setDose]=useState(start?.dose||""), [goal,setGoal]=useState(start?.goal||3);
 return (
-<div style={{display:"flex",flexDirection:"column",gap:14,maxWidth:isDesktop?720:"100%"}}>
-
-<div style={{display:"grid",gridTemplateColumns:`repeat(${HABITS.length},1fr)`,gap:10}}>
-{HABITS.map(h=>{
-const c7 = count(h.id,7), c28 = count(h.id,28), since = daysSince(h.id);
-const stale = since===null || since>=4;
-return (
-<div key={h.id} style={{background:C.surface,borderRadius:18,padding:"12px 12px",textAlign:"center"}}>
-<div style={{fontSize:FS.title,lineHeight:1.2}}>{h.icon}</div>
-<div style={{fontSize:FS.micro,color:C.muted,fontWeight:600,margin:"3px 0 6px"}}>{h.short}</div>
-<div style={{fontFamily:F.head,fontWeight:650,fontSize:FS.big,color:stale?C.err:C.accent}}>{c7}<span style={{fontSize:FS.body,color:C.faint,fontWeight:500}}>/7</span></div>
-<div style={{fontSize:FS.micro,color:C.faint,marginTop:2}}>{c28} på 28 dgr</div>
-<div style={{fontSize:FS.micro,color:stale?C.err:C.faint,marginTop:3,fontWeight:stale?600:400}}>
-{since===null?"aldrig":since===0?"idag ✓":`${since} dgr sedan`}
+<div style={{display:"flex",flexDirection:"column",gap:12}}>
+<div><label htmlFor="rnamn" style={{...labelStyle,display:"block",marginBottom:6}}>Rutin</label><input id="rnamn" style={IS} value={name} maxLength={40} onChange={e=>setName(e.target.value)}/></div>
+<div><label htmlFor="rdos" style={{...labelStyle,display:"block",marginBottom:6}}>Hur mycket</label><input id="rdos" style={IS} value={dose} maxLength={80} placeholder="3 × 10" onChange={e=>setDose(e.target.value)}/></div>
+<div>
+<div style={{...labelStyle,marginBottom:6}}>Gånger i veckan</div>
+<div style={{display:"flex",gap:5}}>{[1,2,3,4,5,6,7].map(n=><button key={n} onClick={()=>setGoal(n)} aria-pressed={goal===n} style={{flex:1,minHeight:44,border:"none",borderRadius:999,background:goal===n?C.accent:C.surfaceAlt,color:goal===n?C.onAccent:C.text,fontFamily:"inherit",fontSize:FS.body,fontWeight:goal===n?600:500,cursor:"pointer",touchAction:"manipulation"}}>{n}</button>)}</div>
+</div>
+<div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
+<button disabled={!name.trim()} onClick={()=>onSave({name:name.trim(),dose:dose.trim(),goal})} style={{...primary,opacity:name.trim()?1:0.5}}>Spara</button>
+<button onClick={onCancel} style={quiet}>Avbryt</button>
+{onEnd&&<button onClick={onEnd} style={{...quiet,background:"transparent",color:C.warn}}>Avsluta rutinen</button>}
 </div>
 </div>
 );
+}
+function HabitsView({routines, habits, onToggle, onChange}) {
+const [edit,setEdit]=useState(null), [back,setBack]=useState(0), [old,setOld]=useState(false);
+const pad = n => String(n).padStart(2,"0");
+const dstr = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const today = todayStr();
+/* Måndag till söndag, n veckor bakåt */
+const week = n => {
+const m = new Date(today+"T12:00:00"); m.setDate(m.getDate()-(m.getDay()+6)%7-7*n);
+return Array.from({length:7},(_,i)=>{ const d=new Date(m); d.setDate(m.getDate()+i); return dstr(d); });
+};
+const on = (ds,id) => !!(habits[ds]&&habits[ds][id]);
+const count = (id,n) => week(n).filter(ds=>on(ds,id)).length;
+const active = routines.filter(r=>!r.end), past = routines.filter(r=>r.end).sort((a,b)=>b.end.localeCompare(a.end));
+const plats = active.length<MAX_ROUTINES, days = week(back);
+const card = {background:C.surface,borderRadius:20,padding:"16px 18px"};
+const datum = ds => new Date(ds+"T12:00:00").toLocaleDateString("sv-SE",{day:"numeric",month:"short"});
+return (
+<div style={{display:"flex",flexDirection:"column",gap:14}}>
+<div style={{display:"flex",gap:6}}>
+{["Den här veckan","Förra veckan"].map((t,n)=><button key={n} onClick={()=>setBack(n)} aria-pressed={back===n} style={{...quiet,background:back===n?C.accent:C.surfaceAlt,color:back===n?C.onAccent:C.text}}>{t}</button>)}
+</div>
+{active.map(r=>edit===r.id?(
+<div key={r.id} style={card}>
+<RoutineForm start={r} onCancel={()=>setEdit(null)} onSave={d=>{ onChange(l=>l.map(x=>x.id===r.id?{...x,...d}:x)); setEdit(null); }}
+onEnd={()=>{ onChange(l=>l.map(x=>x.id===r.id?{...x,end:today}:x)); setEdit(null); }}/>
+</div>
+):(
+<div key={r.id} style={card}>
+<div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:10}}>
+<div style={{minWidth:0}}>
+<h2 style={{fontSize:FS.title,fontWeight:650,letterSpacing:"-0.01em",color:C.text}}>{r.name}</h2>
+{r.dose&&<div style={{fontSize:FS.body,color:C.muted,marginTop:2,lineHeight:1.4}}>{r.dose}</div>}
+</div>
+<button onClick={()=>setEdit(r.id)} aria-label={`Ändra ${r.name}`} style={quiet}>Ändra</button>
+</div>
+<div style={{display:"grid",gridTemplateColumns:"repeat(7,1fr)",margin:"12px -6px 0"}}>
+{days.map((ds,i)=>{
+const klar=on(ds,r.id), sen=ds>today, idag=ds===today;
+return (
+<button key={ds} disabled={sen} onClick={()=>onToggle(ds,r.id)} aria-pressed={klar} aria-label={`${r.name} ${ds}`} style={{border:"none",background:"none",padding:"4px 0",minHeight:62,display:"flex",flexDirection:"column",alignItems:"center",gap:5,fontFamily:"inherit",cursor:sen?"default":"pointer",touchAction:"manipulation",opacity:sen?0.45:1}}>
+<span style={{fontSize:FS.micro,color:idag?C.text:C.muted,fontWeight:idag?650:450}}>{["mån","tis","ons","tor","fre","lör","sön"][i]}</span>
+<span style={{width:32,height:32,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:FS.body,background:klar?C.accent:"transparent",color:C.onAccent,border:`2px solid ${klar||idag?C.accent:C.border2}`}}>{klar?"✓":""}</span>
+</button>
+);
 })}
 </div>
-
-<div style={{background:C.surface,border:"none",borderRadius:18,padding:"6px 10px 10px"}}>
-<div style={{display:"grid",gridTemplateColumns:`92px repeat(${HABITS.length},1fr)`,alignItems:"center",padding:"8px 2px 8px",borderBottom:`1px solid ${C.border}`,position:"sticky",top:0,background:C.surface,zIndex:2}}>
-<div/>
-{HABITS.map(h=>(
-<div key={h.id} style={{textAlign:"center",fontSize:FS.micro,color:C.muted,fontWeight:600}}>
-<div style={{fontSize:FS.lead}}>{h.icon}</div>{h.short}
+<div style={{fontSize:FS.small,color:C.muted,marginTop:10}}>
+<strong style={{color:C.text,fontWeight:600}}>{count(r.id,back)} av {r.goal}</strong>{count(r.id,back)>=r.goal?" · veckans mål nått":back?" förra veckan":" den här veckan"}
+</div>
+</div>
+))}
+{plats&&(edit==="ny"?(
+<div style={card}><RoutineForm onCancel={()=>setEdit(null)} onSave={d=>{ onChange(l=>[...l,{id:"r"+Date.now(),...d,start:today,end:null}]); setEdit(null); }}/></div>
+):(
+<div><button onClick={()=>setEdit("ny")} style={primary}>Lägg till rutin</button></div>
+))}
+{past.length>0&&(
+<div style={{padding:"0 4px"}}>
+<button onClick={()=>setOld(!old)} aria-expanded={old} style={{...quiet,background:"transparent",padding:"10px 0",color:C.accentMid}}>{old?"Dölj tidigare rutiner":`Tidigare rutiner (${past.length})`}</button>
+{old&&past.map(r=>(
+<div key={r.id} style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:10,padding:"10px 0",borderTop:`1px solid ${C.border}`}}>
+<div>
+<div style={{fontSize:FS.lead,color:C.text}}>{r.name}</div>
+<div style={{fontSize:FS.micro,color:C.muted,marginTop:2}}>{datum(r.start)} – {datum(r.end)} · {Object.values(habits).filter(d=>d[r.id]).length} gånger</div>
+</div>
+{plats&&<button onClick={()=>onChange(l=>l.filter(x=>!x.end).length>=MAX_ROUTINES?l:l.map(x=>x.id===r.id?{...x,end:null}:x))} aria-label={`Ta fram ${r.name} igen`} style={quiet}>Ta fram igen</button>}
 </div>
 ))}
 </div>
-{days.map((ds,di)=>{
-const f = fmt(ds);
-const isToday = di===0;
-const weekend = ["lör","sön"].includes(f.wd);
-return (
-<div key={ds} style={{
-display:"grid",gridTemplateColumns:`92px repeat(${HABITS.length},1fr)`,alignItems:"center",
-padding:"2px 2px",borderBottom:di<days.length-1?`1px solid ${C.bg}`:"none",
-background:isToday?C.accentLight:"transparent",borderRadius:isToday?6:0,
-}}>
-<div style={{fontSize:FS.small,color:isToday?C.accent:weekend?C.faint:C.muted,fontWeight:isToday?600:500,fontFamily:F.body,whiteSpace:"nowrap",padding:"6px 0 6px 6px"}}>
-{f.wd} {f.day} {f.mon}
-</div>
-{HABITS.map(h=>{
-const active = on(ds,h.id);
-return (
-<div key={h.id} style={{display:"flex",justifyContent:"center",padding:"3px 0"}}>
-<button onClick={()=>onToggle(ds,h.id)} aria-label={`${h.label} ${ds}`} style={{
-width:30,height:30,borderRadius:"50%",cursor:"pointer",touchAction:"manipulation",
-background:active?C.accent:"transparent",
-border:`2px solid ${active?C.accent:C.border2}`,
-color:C.onAccent,fontSize:FS.lead,lineHeight:1,padding:0,
-display:"flex",alignItems:"center",justifyContent:"center",
-transition:"background 0.12s",
-}}>{active?"✓":""}</button>
-</div>
-);
-})}
-</div>
-);
-})}
-</div>
-
-<div style={{fontSize:FS.small,color:C.faint,lineHeight:1.8,padding:"0 4px"}}>
-Tryck för att bocka av. Kortet blir rött om det gått fyra dagar eller mer.
-Handled: rice bucket + excentriskt, 3–5 ggr/vecka vid skrivbordet. Höft/glute: glutebrygga 2×12 + höftböjarstretch 30–40 s per sida. Bakåtutfallen loggas i passet.
-</div>
-
+)}
 </div>
 );
 }
@@ -2100,6 +2097,7 @@ Handled: rice bucket + excentriskt, 3–5 ggr/vecka vid skrivbordet. Höft/glute
 function App() {
 const isDesktop = useIsDesktop();
 const [habits,setHabits]=useState({});
+const [routines,setRoutines]=useState(ROUTINES_START);
 const [hrGroup,setHrGroup]=useState(null);
 const [trendType,setTrendType]=useState("ABC");
 const [logs,setLogs]=useState([]);
@@ -2135,11 +2133,13 @@ const parse = (val, fallback) => { try { return val ? JSON.parse(val) : fallback
 const freshForm = () => ({...emptyForm, date:todayStr()});
 
 async function fetchShared() {
-const [fetchedLogs, habitsVal, goalsVal, weekVal] = await Promise.all([
-dbLoadLogs(), dbLoadState(HABITS_KEY), dbLoadState("goals"), dbLoadState("week-plan"),
+const [fetchedLogs, habitsVal, goalsVal, weekVal, routinesVal] = await Promise.all([
+dbLoadLogs(), dbLoadState(HABITS_KEY), dbLoadState("goals"), dbLoadState("week-plan"), dbLoadState(ROUTINES_KEY),
 ]);
 setLogs(fetchedLogs);
 setHabits(parse(habitsVal,{})||{});
+const rl = parse(routinesVal,null)?.list;
+setRoutines(Array.isArray(rl)?rl:ROUTINES_START);
 setGoals(g=>({...g,...parse(goalsVal,{})}));
 setWeekPlan(parse(weekVal,null));
 }
@@ -2328,6 +2328,22 @@ alert("Kunde inte spara: "+e.message);
 });
 }
 
+/* Samma ordning som för bockarna: läs om, ändra, skriv. */
+function changeRoutines(fn) {
+setRoutines(fn);
+habitQueue.current = habitQueue.current.then(async()=>{
+try {
+const raw = await dbLoadState(ROUTINES_KEY);
+const list = fn(raw?JSON.parse(raw).list:ROUTINES_START);
+await dbSaveState(ROUTINES_KEY, JSON.stringify({list}));
+setRoutines(list);
+} catch(e) {
+alert("Kunde inte spara: "+e.message);
+fetchShared().catch(()=>{});
+}
+});
+}
+
 async function clearHR(logId) {
 const target = logs.find(l=>String(l.id)===String(logId));
 if (!target) return;
@@ -2400,7 +2416,7 @@ return (
 <div style={{background:C.bg,minHeight:"100vh",color:C.text,fontFamily:F.body}}>
 {selectedLog&&<LogDetailModal l={selectedLog} onClose={()=>setSelectedLog(null)} onEdit={startEdit} deleteLog={deleteLog} onClearHR={clearHR}/>}
 {selectedProgram&&<ProgramModal prog={selectedProgram} onClose={()=>setSelectedProgram(null)}/>}
-{view!=="log"&&arstid()==="vinter"&&<Snofall/>}
+{arstid()==="vinter"&&<Snofall antal={view==="log"?12:30}/>}
 <nav className="flikar" aria-label="Meny">
 <div className="marke"><img src={`lib/ikon-${arstid()}.svg`} alt=""/>Friggan</div>
 {NAV.map(([v,label])=>(
@@ -3148,7 +3164,7 @@ color={C.pulse} max={180}/>
 </div>
 )}
 
-{view==="habits"&&<HabitsView habits={habits} onToggle={toggleHabit} isDesktop={isDesktop}/>}
+{view==="habits"&&<HabitsView routines={routines} habits={habits} onToggle={toggleHabit} onChange={changeRoutines}/>}
 {view==="settings"&&<SettingsView polarCard={<PolarCard polar={polar} pass={polarPass} logs={logs} onAttach={polarAttach} onDismiss={polarDismiss} onSync={()=>polarRefresh(true)} onReload={()=>polarRefresh(false,true)}/>} logs={logs} onImport={handleImport} goals={goals} onSaveGoals={saveGoals} onSaveHR={saveHR} onSetStart={saveHrStart}/>}
 </div>
 </div>

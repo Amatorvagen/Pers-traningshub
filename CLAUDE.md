@@ -17,7 +17,7 @@ Stilen är släkt med Gläntan och beskrivs i `DESIGN.md`. Färger (`C`), typsni
 
 - Färgerna i `C` är css-variabler från `lib/sasong.js`, som byter dem efter årstid. De går inte att sätta ihop med tillägg (`C.accent + "22"`).
 - Passfärgerna används som prick eller linje, inte som text eller stora ytor. Minst 13 px text.
-- `Friggan` är bilden på förstasidan. `arstid()` väljer årstid, och ett ljus tänds per pass i veckan: lampan, fönstret, sedan en lykta i taget. Bildens färger ligger i `SCEN`. Bilden rör sig aldrig. På vintern faller snö över sidorna (`Snofall`), men aldrig i Logga och inte om telefonen har minskad rörelse på.
+- `Friggan` är bilden på förstasidan. `arstid()` väljer årstid, och ett ljus tänds per pass i veckan: lampan, fönstret, sedan en lykta i taget. Bildens färger ligger i `SCEN`. Bilden rör sig aldrig. På vintern faller snö över sidorna (`Snofall`), glesare i Logga, och inte alls om telefonen har minskad rörelse på.
 - Lexend, ikonerna och manifesten ligger i `lib/`. Det finns en ikon per årstid (`ikon-<årstid>.svg` är källan till png-filerna, `vinter`, `var`, `sommar`, `host`), och skriptet i `<head>` väljer efter datum med `window.arstid()`.
 
 ## Regler som skyddar datan
@@ -46,10 +46,16 @@ En rad per pass. Text före ett kolon blir etikett. Rader som börjar med en vec
 ```
 Alla fält är frivilliga; de som saknas faller tillbaka på `PROGRAM_PLAN`. Tom sträng betyder medvetet tomt. `status` visas som parentes på förstasidan och är rätt ställe för "var vi faktiskt står nu". `dateRange` är startdatum, `dateEnd` slutdatum; de styr om programmet visas som pågående eller avklarat.
 
+**`routines`** – rutinerna, med bockarna per dag och id i `daily-habits`:
+```json
+{"list":[{"id":"carry","name":"Bottoms-up carry","dose":"4 × 60 s","goal":3,"start":"2026-12-29","end":null}]}
+```
+Högst två utan `end` åt gången. `goal` är gånger per vecka. Byt rutin genom att sätta `end` på den gamla och lägga till en ny med nytt `id`; ta aldrig bort gamla, då tappar bockarna sitt namn.
+
 ## Design
 Appen ska ha samma stil som Gläntan (Pers privata lista). Läs `DESIGN.md` innan du ändrar något i utseendet och följ den: färger, typsnitt, mått, byggstenar. Friggan är en egen, besläktad app: den gula boden är dess, granar och ljusslingor hör till Gläntan. Originalet ligger i Amatorvagen/pers-lista, `glantan/DESIGN.md`.
 
-Färgerna följer årstiderna och delas med Gläntan. Använd Gläntans variabler i `C` (`var(--bg)`, `var(--forest)` …), aldrig hexvärden för dem. `lib/sasong.js` hämtar dem från https://glantan.vercel.app/sasonger.json och har en reserv i filen. Årstidernas färger ändras i Gläntan, inte här. Inget säsongsinslag får röra sig under ett pass.
+Färgerna följer årstiderna och delas med Gläntan. Använd Gläntans variabler i `C` (`var(--bg)`, `var(--forest)` …), aldrig hexvärden för dem. `lib/sasong.js` hämtar dem från https://glantan.vercel.app/sasonger.json och har en reserv i filen. Årstidernas färger ändras i Gläntan, inte här. I Logga är snön glesare (Pers val); lägg inte till annat som rör sig där.
 
 ## Polar
 Pulsen hämtas från Polar Flow via AccessLink. Edge-funktionen `polar-callback` (källa i `supabase/functions/`, tabeller i `supabase/polar.sql`) sköter anslutning, webbhook och hämtning och lägger passen i `polar_pass`. Appen lägger pulsen på rätt loggat pass (`polarAttach`) och räknar med samma `buildHR` som filimporten.
