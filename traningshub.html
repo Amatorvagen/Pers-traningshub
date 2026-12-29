@@ -2001,6 +2001,96 @@ Radera
 }
 
 
+/* Måndag till söndag, n veckor före den vecka som ds ligger i */
+function weekDays(ds, n) {
+const pad = x => String(x).padStart(2,"0"), m = new Date(ds+"T12:00:00");
+m.setDate(m.getDate()-(m.getDay()+6)%7-7*(n||0));
+return Array.from({length:7},(_,i)=>{ const d=new Date(m); d.setDate(m.getDate()+i); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; });
+}
+/* Dagens rutiner på förstasidan: bocka av där man ändå tittar. */
+function RoutineToday({routines, habits, onToggle}) {
+const today = todayStr(), days = weekDays(today), active = routines.filter(r=>!r.end);
+if (!active.length) return null;
+return (
+<div style={{background:C.surface,borderRadius:20,padding:"16px 18px 8px"}}>
+<h2 style={{fontSize:FS.title,fontWeight:650,letterSpacing:"-0.01em",color:C.text,marginBottom:4}}>Rutiner idag</h2>
+{active.map((r,i)=>{
+const klar = !!(habits[today]&&habits[today][r.id]), n = days.filter(d=>habits[d]&&habits[d][r.id]).length;
+return (
+<button key={r.id} onClick={()=>onToggle(today,r.id)} aria-pressed={klar} aria-label={`${r.name} idag, ${n} av ${r.goal} i veckan`} style={{display:"flex",alignItems:"center",gap:12,width:"100%",minHeight:56,padding:"8px 0",textAlign:"left",border:"none",borderTop:i?`1px solid ${C.border}`:"none",background:"none",fontFamily:"inherit",color:C.text,cursor:"pointer",touchAction:"manipulation"}}>
+<span style={{width:28,height:28,flexShrink:0,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:FS.small,background:klar?C.accent:"transparent",color:C.onAccent,border:`2px solid ${klar?C.accent:C.border2}`}}>{klar?"✓":""}</span>
+<span style={{flex:1,minWidth:0}}>
+<span style={{display:"block",fontSize:FS.lead}}>{r.name}</span>
+{r.dose&&<span style={{display:"block",fontSize:FS.micro,color:C.muted,marginTop:1}}>{r.dose}</span>}
+</span>
+<span style={{fontSize:FS.small,color:C.muted,flexShrink:0}}>{n} av {r.goal}</span>
+</button>
+);
+})}
+</div>
+);
+}
+
+/* ══ CYKLING ══ Turerna ligger i app_state under "cycling": [start, minuter, km, snittpuls, källa]. */
+const rideKmh = r => r[2]&&r[1] ? r[2]/r[1]*60 : null;
+/* Under 9 km/h på en riktig sträcka har klockan glömts på. Då räknas tiden från sträckan i 16 km/h. */
+const rideMin = r => r[2]>=1&&rideKmh(r)<9 ? r[2]/16*60 : r[1];
+function CyclingTrend({rides, isDesktop}) {
+const sista = rides[rides.length-1][0].slice(0,10), antal = isDesktop?20:10;
+const veckor = Array.from({length:antal},(_,i)=>{
+const d = weekDays(sista, antal-1-i), t = rides.filter(r=>r[0].slice(0,10)>=d[0]&&r[0].slice(0,10)<=d[6]);
+return {v:Number(isoWeek(new Date(d[3]+"T12:00:00")).slice(-2)), min:Math.round(t.reduce((a,r)=>a+rideMin(r),0)), dagar:new Set(t.map(r=>r[0].slice(0,10))).size};
+});
+const max = Math.max(...veckor.map(x=>x.min),1), med = veckor.filter(x=>x.min);
+const snitt = Math.round(med.reduce((a,x)=>a+x.min,0)/Math.max(med.length,1));
+/* Pendlingen är samma sträcka varje gång. Jämförs bara mellan år, för vintern gör alla turer långsammare. */
+const pend = rides.filter(r=>r[3]&&r[2]>=7.3&&r[2]<=8.3&&rideKmh(r)>12&&rideKmh(r)<25);
+const avg = (l,f) => l.reduce((a,r)=>a+f(r),0)/l.length;
+const manader = Array.from({length:12},(_,i)=>{
+const mm = String(i+1).padStart(2,"0"), ar = [...new Set(pend.filter(r=>r[0].slice(5,7)===mm).map(r=>r[0].slice(0,4)))];
+return {mm, namn:new Date(2026,i,15).toLocaleDateString("sv-SE",{month:"long"}), ar:ar.map(y=>{ const l=pend.filter(r=>r[0].startsWith(`${y}-${mm}`)); return {y, n:l.length, puls:Math.round(avg(l,r=>r[3])), kmh:avg(l,rideKmh)}; }).filter(x=>x.n>=5)};
+}).filter(m=>m.ar.length>1).reverse();
+const kort = {background:C.surface,borderRadius:20,padding:"16px 18px"};
+const td = {padding:"8px 0",fontSize:FS.body,textAlign:"right",fontVariantNumeric:"tabular-nums",borderTop:`1px solid ${C.border}`};
+return (
+<>
+<div style={{fontSize:FS.big,fontWeight:650,letterSpacing:"-0.02em",color:C.text,marginTop:10}}>Cykling</div>
+<div style={kort}>
+<h3 style={{fontSize:FS.lead,fontWeight:600,color:C.text}}>Minuter per vecka</h3>
+<p style={{fontSize:FS.small,color:C.muted,margin:"4px 0 14px",lineHeight:1.5}}>Snitt {snitt} min de veckor du har cyklat. Inläst till {new Date(sista+"T12:00:00").toLocaleDateString("sv-SE",{day:"numeric",month:"long"})}.</p>
+<div role="img" aria-label={veckor.map(x=>`vecka ${x.v}: ${x.min} minuter`).join(", ")} style={{display:"flex",gap:4}}>
+{veckor.map((x,i)=>(
+<div key={i} title={`Vecka ${x.v}: ${x.min} min, ${x.dagar} dagar`} style={{flex:1,minWidth:0,textAlign:"center"}}>
+<div style={{height:150,display:"flex",flexDirection:"column",justifyContent:"flex-end",alignItems:"center"}}>
+<div style={{fontSize:FS.micro,color:C.text,marginBottom:3,letterSpacing:"-0.03em"}}>{x.min||""}</div>
+<div style={{width:"72%",height:Math.round(x.min/max*126),background:C.chartTeal,borderRadius:"4px 4px 0 0"}}/>
+</div>
+<div style={{borderTop:`1px solid ${C.border2}`,paddingTop:4,fontSize:FS.micro,color:C.muted}}>{x.v}</div>
+</div>
+))}
+</div>
+</div>
+{manader.length>0&&(
+<div style={kort}>
+<h3 style={{fontSize:FS.lead,fontWeight:600,color:C.text}}>Pendlingen, år mot år</h3>
+<p style={{fontSize:FS.small,color:C.muted,margin:"4px 0 8px",lineHeight:1.5}}>Samma sträcka och samma månad. Högre fart vid samma puls tyder på bättre form, men vind och väglag spelar in.</p>
+{manader.map(m=>(
+<table key={m.mm} style={{width:"100%",borderCollapse:"collapse",tableLayout:"fixed",marginTop:10,color:C.text}}>
+<thead><tr>
+<th style={{textAlign:"left",fontSize:FS.body,fontWeight:600,paddingBottom:6}}>{m.namn.charAt(0).toUpperCase()+m.namn.slice(1)}</th>
+{["Puls","Km/h","Turer"].map(t=><th key={t} style={{textAlign:"right",fontSize:FS.micro,fontWeight:500,color:C.muted,paddingBottom:6}}>{t}</th>)}
+</tr></thead>
+<tbody>{m.ar.map(x=>(
+<tr key={x.y}><td style={{...td,textAlign:"left"}}>{x.y}</td><td style={td}>{x.puls}</td><td style={td}>{x.kmh.toFixed(1).replace(".",",")}</td><td style={{...td,color:C.muted}}>{x.n}</td></tr>
+))}</tbody>
+</table>
+))}
+</div>
+)}
+</>
+);
+}
+
 /* ══ RUTINER ══ Högst två åt gången, med mål per vecka. */
 function RoutineForm({start, onSave, onCancel, onEnd}) {
 const [name,setName]=useState(start?.name||""), [dose,setDose]=useState(start?.dose||""), [goal,setGoal]=useState(start?.goal||3);
@@ -2098,6 +2188,7 @@ function App() {
 const isDesktop = useIsDesktop();
 const [habits,setHabits]=useState({});
 const [routines,setRoutines]=useState(ROUTINES_START);
+const [rides,setRides]=useState([]);
 const [hrGroup,setHrGroup]=useState(null);
 const [trendType,setTrendType]=useState("ABC");
 const [logs,setLogs]=useState([]);
@@ -2133,11 +2224,13 @@ const parse = (val, fallback) => { try { return val ? JSON.parse(val) : fallback
 const freshForm = () => ({...emptyForm, date:todayStr()});
 
 async function fetchShared() {
-const [fetchedLogs, habitsVal, goalsVal, weekVal, routinesVal] = await Promise.all([
-dbLoadLogs(), dbLoadState(HABITS_KEY), dbLoadState("goals"), dbLoadState("week-plan"), dbLoadState(ROUTINES_KEY),
+const [fetchedLogs, habitsVal, goalsVal, weekVal, routinesVal, cyclingVal] = await Promise.all([
+dbLoadLogs(), dbLoadState(HABITS_KEY), dbLoadState("goals"), dbLoadState("week-plan"), dbLoadState(ROUTINES_KEY), dbLoadState("cycling"),
 ]);
 setLogs(fetchedLogs);
 setHabits(parse(habitsVal,{})||{});
+const cl = parse(cyclingVal,null)?.rides;
+setRides(Array.isArray(cl)?cl:[]);
 const rl = parse(routinesVal,null)?.list;
 setRoutines(Array.isArray(rl)?rl:ROUTINES_START);
 setGoals(g=>({...g,...parse(goalsVal,{})}));
@@ -2443,6 +2536,7 @@ const last=logs[0];
 return (
 <div style={{display:"flex",flexDirection:"column",gap:12,maxWidth:"none"}}>
 <WeekPlanCard plan={weekPlan} onSave={saveWeekPlan}/>
+<RoutineToday routines={routines} habits={habits} onToggle={toggleHabit}/>
 
 <div style={cardStyle}>
 <div style={{fontSize:FS.title,fontWeight:650,letterSpacing:"-0.01em",color:C.text}}>Senaste pass</div>
@@ -2804,12 +2898,13 @@ style={{background:C.bg,border:`1px dashed ${C.border2}`,color:C.muted,padding:"
 const types=[];
 if (allLogsSorted.some(l=>l.type==="ABC"&&l.sets)) types.push(["ABC","ABC"]);
 if (allLogsSorted.some(l=>l.type==="Giant"&&l.giantSets)) types.push(["Giant","Giant"]);
+if (rides.length) types.push(["Cykling","Cykling"]);
 if (types.length<2) return null;
 const act = types.some(t=>t[0]===trendType) ? trendType : types[0][0];
 return (
 <div style={{display:"flex",gap:7,flexWrap:"wrap",marginBottom:2}}>
 {types.map(([v,lbl])=>{
-const n=allLogsSorted.filter(l=>l.type===v).length;
+const n=v==="Cykling"?rides.length:allLogsSorted.filter(l=>l.type===v).length;
 return (
 <button key={v} onClick={()=>setTrendType(v)} style={{
 background:v===act?C.accent:C.surfaceAlt,border:"none",color:v===act?C.onAccent:C.text,
@@ -2823,11 +2918,13 @@ touchAction:"manipulation",
 );
 })()}
 
+{trendType==="Cykling"&&rides.length>0&&<CyclingTrend rides={rides} isDesktop={isDesktop}/>}
+
 {/* ── ABC-SEKTION ── */}
 {(()=>{
 const hasABC = allLogsSorted.some(l=>l.type==="ABC"&&l.sets);
 const hasGiant = allLogsSorted.some(l=>l.type==="Giant"&&l.giantSets);
-const shown = (hasABC&&hasGiant) ? (["ABC","Giant"].includes(trendType)?trendType:"ABC") : (hasABC?"ABC":null);
+const shown = trendType==="Cykling"&&rides.length ? null : (hasABC&&hasGiant) ? (["ABC","Giant"].includes(trendType)?trendType:"ABC") : (hasABC?"ABC":null);
 if (shown!=="ABC") return null;
 
 const all = allLogsSorted.filter(l=>l.type==="ABC").map(l=>({l, d:abcDensity(l)})).filter(x=>x.d);
@@ -2909,7 +3006,7 @@ Endast pass med minst <strong>28 minuters arbete</strong> bildar trendlinjen. Ko
 {(()=>{
 const hasABC = allLogsSorted.some(l=>l.type==="ABC"&&l.sets);
 const hasGiant = allLogsSorted.some(l=>l.type==="Giant"&&l.giantSets);
-const shown = (hasABC&&hasGiant) ? (["ABC","Giant"].includes(trendType)?trendType:"ABC") : (hasGiant?"Giant":null);
+const shown = trendType==="Cykling"&&rides.length ? null : (hasABC&&hasGiant) ? (["ABC","Giant"].includes(trendType)?trendType:"ABC") : (hasGiant?"Giant":null);
 if (shown!=="Giant") return null;
 const gLogs = allLogsSorted.filter(l=>l.type==="Giant").map(l=>({l, d:giantDensity(l)})).filter(x=>x.d);
 if (gLogs.length===0) return (
@@ -3024,6 +3121,7 @@ fontSize={MT.date} fill={C.muted} fontFamily={F.body}>{shortDate(r.l.date)}</tex
 
 {/* ── PULS-SEKTION ── */}
 {(()=>{
+if (trendType==="Cykling"&&rides.length) return null;
 const hrAll = allLogsSorted.filter(l=>l.hr && l.hr.avgHr);
 const hrLogs = hrAll.filter(passFilled);
 const hrSkipped = hrAll.length - hrLogs.length;
@@ -3148,6 +3246,7 @@ color={C.pulse} max={180}/>
 })()}
 
 {/* ── KROPPSLOGG ── */}
+{!(trendType==="Cykling"&&rides.length)&&<>
 <div style={{fontSize:FS.big,fontWeight:650,letterSpacing:"-0.02em",color:C.text,marginTop:10}}>Kroppslogg</div>
 {logs.filter(l=>l.bodyLog).length===0?
 <Empty text="Inga kroppsnoteringar ännu"/>:
@@ -3160,6 +3259,7 @@ color={C.pulse} max={180}/>
 ))}
 </div>
 }
+</>}
 
 </div>
 )}

@@ -52,6 +52,8 @@ Alla fält är frivilliga; de som saknas faller tillbaka på `PROGRAM_PLAN`. Tom
 ```
 Högst två utan `end` åt gången. `goal` är gånger per vecka. Byt rutin genom att sätta `end` på den gamla och lägga till en ny med nytt `id`; ta aldrig bort gamla, då tappar bockarna sitt namn.
 
+**`cycling`** – cykelturerna, äldst först: `{"rides":[["2026-12-17 15:27",29.5,7.84,122,"F"]],"updated":"2026-12-29"}` = start, minuter, km, snittpuls (eller null), källa (F Fitness, S Strava). Inläst ur Apples hälsoexport. Rådata sparas; orimliga tider rättas vid visning (`rideMin`). Pendlingens form jämförs bara mellan år, aldrig mellan årstider.
+
 ## Design
 Appen ska ha samma stil som Gläntan (Pers privata lista). Läs `DESIGN.md` innan du ändrar något i utseendet och följ den: färger, typsnitt, mått, byggstenar. Friggan är en egen, besläktad app: den gula boden är dess, granar och ljusslingor hör till Gläntan. Originalet ligger i Amatorvagen/pers-lista, `glantan/DESIGN.md`.
 
