@@ -119,7 +119,7 @@ Minst 13 px. Siffror som jämförs får `font-variant-numeric: tabular-nums`. Bi
 | Höst | 1 september till 30 november | inte ritad, grunden gäller |
 
 - **Gemensamt för apparna:** färger, datum och känsla.
-- **Eget i varje app:** bilder och detaljer. Snö, granar och ljusslingor hör till Gläntan. Träningshubben (Friggan) har den gula friggeboden på förstasidan, med snö, knoppar, rosor och syren eller höstlöv efter årstid, och inget som rör sig under ett pass.
+- **Eget i varje app:** bilder och detaljer. Snö, granar och ljusslingor hör till Gläntan. Träningshubben (Friggan) har den gula friggeboden på förstasidan, med snö, knoppar, rosor och syren eller höstlöv efter årstid, och samma snöfall som Gläntan på vintern. Inget rör sig i Logga.
 
 Vinterns värden (en säsong anger bara det som skiljer från grunden):
 

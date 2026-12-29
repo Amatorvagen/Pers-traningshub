@@ -42,25 +42,28 @@ window.arstid = function (d) {
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { background: var(--bg); color: var(--ink); font-family: "Lexend", system-ui, sans-serif; -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; }
   input:focus, textarea:focus, select:focus { font-size: 16px !important; border-color: var(--ring) !important; }
-  input.stor:focus { font-size: 28px !important; }
   input::placeholder, textarea::placeholder { color: var(--faint); opacity: .75; }
   button, label { -webkit-tap-highlight-color: transparent; }
   :focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 
-  .band { background: var(--band); border-radius: 0 0 30px 30px; overflow: hidden; position: relative; }
+  .band { background: var(--band); border-radius: 0 0 30px 30px; overflow: hidden; position: relative; z-index: 0; }
   .bandtext { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; padding: calc(env(safe-area-inset-top, 0px) + 26px) 22px 20px; }
   .band .kick { font-size: 14px; font-weight: 500; color: var(--ink2); }
   .band h1 { font-size: 36px; font-weight: 650; letter-spacing: -.025em; line-height: 1.05; color: var(--ink); margin-top: 3px; }
   .band.hem { height: calc(env(safe-area-inset-top, 0px) + 304px); }
   .band.hem .bild { position: absolute; inset: auto 0 0 0; height: 262px; }
   .band.hem .ljus { font-size: 14px; color: var(--ink2); margin-top: 7px; font-weight: 500; }
-  .sida { max-width: 860px; margin: 0 auto; padding: 18px 20px calc(env(safe-area-inset-bottom, 0px) + 104px); }
+  .sida { position: relative; z-index: 2; max-width: 860px; margin: 0 auto; padding: 18px 20px calc(env(safe-area-inset-bottom, 0px) + 104px); }
 
   .flikar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: center; gap: 1px; padding: 22px 6px calc(env(safe-area-inset-bottom, 0px) + 10px); background: linear-gradient(to top, var(--bg) 68%, transparent); }
   .flikar button { border: 0; background: none; font: inherit; font-size: 14px; font-weight: 500; color: var(--ink2); min-height: 44px; padding: 8px 10px; border-radius: 999px; cursor: pointer; touch-action: manipulation; white-space: nowrap; }
   .flikar button.on { background: var(--band); color: var(--ink); font-weight: 600; }
   .flikar .marke { display: none; }
   @media (max-width: 385px) { .flikar { gap: 0; padding-left: 2px; padding-right: 2px; } .flikar button { padding: 8px 7px; font-size: 13px; } }
+  .sno { position: fixed; inset: 0; z-index: 1; overflow: hidden; pointer-events: none; }
+  .sno i { position: absolute; top: -12px; border-radius: 50%; background: #fff; animation: snofall linear infinite; will-change: transform; }
+  @keyframes snofall { 0% { transform: translate3d(0,0,0); } 25% { transform: translate3d(var(--vaj),28vh,0); } 50% { transform: translate3d(0,56vh,0); } 75% { transform: translate3d(calc(var(--vaj) * -1),84vh,0); } 100% { transform: translate3d(0,112vh,0); } }
+  @media (prefers-reduced-motion: reduce) { .sno { display: none; } }
   @media (min-width: 900px) {
     .skal { padding-left: 272px; }
     .flikar { right: auto; top: 0; width: 272px; flex-direction: column; justify-content: flex-start; gap: 4px; padding: 28px 18px; background: var(--band); }
@@ -158,6 +161,17 @@ return (
 </g>
 );
 }
+/* Snö i tre storlekar. De stora faller fortast, så att det blir djup. Visas på vintern, aldrig i Logga. */
+const FLINGOR = (()=>{
+const r = slump(2912), typ = [[3,30,0.7],[5,22,0.85],[8,16,0.9]];
+return Array.from({length:30},(_,i)=>{
+const [d,tid,o] = typ[i%6<3?0:i%6<5?1:2], fart = tid*(0.85+r()*0.35);
+return {left:`${(r()*100).toFixed(1)}%`,width:d,height:d,opacity:o,animationDuration:`${fart.toFixed(1)}s`,animationDelay:`-${(r()*fart).toFixed(1)}s`,"--vaj":`${(6+r()*16).toFixed(0)}px`};
+});
+})();
+const Snofall = React.memo(function Snofall() {
+return <div className="sno" aria-hidden="true">{FLINGOR.map((f,i)=><i key={i} style={f}/>)}</div>;
+});
 function Lykta({x, y}) {
 return (
 <g>
@@ -254,7 +268,6 @@ return (
 {host&&(()=>{const r=slump(41);return Array.from({length:34},(_,i)=><ellipse key={i} cx={(10+r()*370).toFixed(1)} cy={(213+r()*34).toFixed(1)} rx="3.2" ry="1.7" fill={S.blad[i%3]} transform=""/>);})()}
 {vinter&&<g>
 <path d="M112,212 Q130,200 158,205 Q190,199 220,206 Q250,201 270,207 L270,216 H112 Z" fill="#fff"/><path d="M322,209 Q345,199 392,207 V218 H322 Z" fill="#fff"/>
-{(()=>{const r=slump(90);return Array.from({length:44},(_,i)=><circle key={i} cx={(-300+r()*990).toFixed(0)} cy={(20+r()*170).toFixed(0)} r={(1+r()*1.3).toFixed(1)} fill="#fff" opacity=".9"/>);})()}
 </g>}
 {lyktor.map((p,i)=><Lykta key={i} x={p[0]} y={p[1]}/>)}
 </svg>
@@ -1019,9 +1032,6 @@ fontFamily:F.body,fontSize:"16px",
 width:"100%",outline:"none",
 WebkitAppearance:"none",touchAction:"manipulation",
 };
-/* Siffrorna som fylls i under och efter ett pass: stora nog att läsa på avstånd. */
-const STOR = {...IS,fontSize:"28px",fontWeight:600,letterSpacing:"-0.02em",minHeight:66,padding:"10px 16px",borderRadius:14,fontVariantNumeric:"tabular-nums"};
-
 const labelStyle = {fontSize:FS.small,color:C.accentMid,fontWeight:600};
 const primary = {border:"none",borderRadius:999,background:C.accent,color:C.onAccent,padding:"12px 20px",fontFamily:"inherit",fontSize:FS.small,fontWeight:600,minHeight:46,cursor:"pointer",touchAction:"manipulation"};
 const quiet = {border:"none",borderRadius:999,background:C.surfaceAlt,color:C.text,padding:"10px 18px",fontFamily:"inherit",fontSize:FS.small,fontWeight:500,minHeight:44,cursor:"pointer",touchAction:"manipulation"};
@@ -1148,6 +1158,9 @@ setSaving(false); setEditing(false);
 }
 
 const lines = live ? live.text.split("\n").map(x=>x.trim()).filter(Boolean) : [];
+/* Rader som börjar med en veckodag är dagar. Resten är anteckningar och hamnar under strecket. */
+const isDay = ln => /^(mån|tis|ons|tor|fre|lör|sön)/i.test(ln);
+const days = lines.filter(isDay), notes = days.length ? lines.filter(ln=>!isDay(ln)) : [];
 
 return (
 <div style={{background:C.surface,borderRadius:20,padding:"16px 18px"}}>
@@ -1170,7 +1183,7 @@ style={{...IS,fontSize:"16px",resize:"vertical",lineHeight:1.6}}/>
 ):live?(
 <div>
 <div>
-{lines.map((ln,i)=>{
+{(days.length?days:lines).map((ln,i)=>{
 const m = ln.match(/^([^:]{1,16}):\s*(.+)$/);
 return (
 <div key={i} style={{padding:"10px 0",borderTop:i?`1px solid ${C.border}`:"none",fontSize:m?FS.lead:FS.body,lineHeight:1.4}}>
@@ -1179,6 +1192,15 @@ return (
 </div>
 );
 })}
+{notes.length>0&&(
+<div style={{marginTop:8,background:C.surfaceAlt,borderRadius:14,padding:"12px 14px",display:"flex",flexDirection:"column",gap:8}}>
+<div style={{fontSize:FS.small,fontWeight:600,color:C.accentMid}}>Anteckningar</div>
+{notes.map((ln,i)=>{
+const m = ln.match(/^([^:]{1,24}):\s*(.+)$/);
+return <div key={i} style={{fontSize:FS.small,lineHeight:1.5,color:C.muted}}>{m?<><strong style={{fontWeight:600,color:C.text}}>{m[1]}.</strong> {m[2]}</>:ln}</div>;
+})}
+</div>
+)}
 </div>
 <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:11,gap:8}}>
 <span style={{fontSize:FS.micro,color:C.faint}}>skriven {formatDate(live.updated)}</span>
@@ -2222,6 +2244,7 @@ return (
 <div style={{background:C.bg,minHeight:"100vh",color:C.text,fontFamily:F.body}}>
 {selectedLog&&<LogDetailModal l={selectedLog} onClose={()=>setSelectedLog(null)} onEdit={startEdit} deleteLog={deleteLog} onClearHR={clearHR}/>}
 {selectedProgram&&<ProgramModal prog={selectedProgram} onClose={()=>setSelectedProgram(null)}/>}
+{view!=="log"&&arstid()==="vinter"&&<Snofall/>}
 <nav className="flikar" aria-label="Meny">
 <div className="marke"><img src={`lib/ikon-${arstid()}.svg`} alt=""/>Friggan</div>
 {NAV.map(([v,label])=>(
@@ -2354,9 +2377,9 @@ return (
 <strong>Presspass</strong> · 1 clean + pressar per set · ingen progression som standard
 </div>
 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:10}}>
-<Row label="Set"><input className="stor" type="number" placeholder="12" value={form.pressSets} onChange={e=>setForm({...form,pressSets:e.target.value})} style={STOR}/></Row>
-<Row label="Press/set"><input className="stor" type="number" placeholder="3" value={form.pressReps} onChange={e=>setForm({...form,pressReps:e.target.value})} style={STOR}/></Row>
-<Row label="Vila (s)"><input className="stor" type="text" placeholder="90" value={form.pressRestSec} onChange={e=>setForm({...form,pressRestSec:e.target.value})} style={STOR}/></Row>
+<Row label="Set"><input type="number" placeholder="12" value={form.pressSets} onChange={e=>setForm({...form,pressSets:e.target.value})} style={IS}/></Row>
+<Row label="Press/set"><input type="number" placeholder="3" value={form.pressReps} onChange={e=>setForm({...form,pressReps:e.target.value})} style={IS}/></Row>
+<Row label="Vila (s)"><input type="text" placeholder="90" value={form.pressRestSec} onChange={e=>setForm({...form,pressRestSec:e.target.value})} style={IS}/></Row>
 </div>
 <Row label="Vikt">
 <div style={{display:"flex",gap:8}}>
@@ -2438,12 +2461,12 @@ const dn=abcDensity({...form,type:"ABC"});
 return (
 <>
 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
-<Row label="Antal set"><input className="stor" type="number" placeholder="18" aria-label="Antal set" value={form.sets} onChange={e=>setForm({...form,sets:e.target.value})} style={STOR}/></Row>
+<Row label="Antal set"><input type="number" placeholder="18" aria-label="Antal set" value={form.sets} onChange={e=>setForm({...form,sets:e.target.value})} style={IS}/></Row>
 <Row label="Tid per set">
-<input className="stor" type="text" placeholder="1:40"
+<input type="text" placeholder="1:40"
 value={form.abcRaw!==undefined?form.abcRaw:(form.secPerSet?fmtInterval(form.secPerSet):"")}
 onChange={e=>{const raw=e.target.value; setForm({...form,abcRaw:raw,secPerSet:parseInterval(raw)});}}
-style={STOR}/>
+style={IS}/>
 </Row>
 </div>
 <Row label="Vikt">
@@ -2504,13 +2527,13 @@ touchAction:"manipulation",textAlign:"center",
 </Row>
 <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12}}>
 <Row label="Antal set @ 24 kg">
-<input className="stor" type="number" placeholder="15" value={form.giantSets} onChange={e=>setForm({...form,giantSets:e.target.value})} style={STOR}/>
+<input type="number" placeholder="15" value={form.giantSets} onChange={e=>setForm({...form,giantSets:e.target.value})} style={IS}/>
 </Row>
 <Row label="Tid per set">
-<input className="stor" type="text" inputMode="text" placeholder="1:18"
+<input type="text" inputMode="text" placeholder="1:18"
 value={form.intervalRaw!==undefined?form.intervalRaw:(form.intervalSec?fmtInterval(form.intervalSec):"")}
 onChange={e=>{const raw=e.target.value; setForm({...form,intervalRaw:raw,intervalSec:parseInterval(raw)});}}
-style={STOR}/>
+style={IS}/>
 </Row>
 </div>
 <Row label="Varav ofullständiga set (valfritt)">
