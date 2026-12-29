@@ -44,7 +44,7 @@ const OUT = __dirname + "/index.html";
 
   /* Satt ihop: babel-CDN bort, JSX-blocket byts mot fardig kod */
   let out = src.slice(0, i) + "<script>\n" + min + "\n" + src.slice(j);
-  const cdn = '<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>\n';
+  const cdn = '<script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>\n';
   if (!out.includes(cdn)) throw new Error("hittar inte babel-CDN-raden");
   out = out.replace(cdn, "");
 

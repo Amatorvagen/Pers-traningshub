@@ -1,13 +1,25 @@
 # Pers Träningshub
 
-React via CDN, Supabase-projekt `amtzgpiddevnuoxpvevj`. Deployas av Vercel vid push av `index.html`.
+React och supabase-js ligger i `lib/` med låst version, Supabase-projekt `amtzgpiddevnuoxpvevj`. Deployas av Vercel vid push av `index.html`.
 
 ## Bygget
 - **`traningshub.html` är källan.** Där ligger JSX i `<script type="text/babel">` plus inloggningslagret i egna block längst ner.
 - **`index.html` är byggd output. Redigera den aldrig för hand.** Den skrivs över nästa gång någon kör bygget, och handändringar försvinner spårlöst.
 - Bygg med `npm install && node build.js`. Skriptet kompilerar med Babel (`runtime: "classic"` – `automatic` ger import-satser som spräcker filen), minifierar med Terser (`mangle:false` bevarar funktionsnamn), tar bort Babel-CDN:en och kontrollerar att inloggningen finns kvar.
+- Biblioteken i `lib/` byts för hand: hämta ny fil från npm, ge den versionen i namnet och uppdatera `<script>`-raderna. Lägg inte tillbaka CDN-länkar utan låst version.
 - Använd bara `/* */`-kommentarer i JSX. En `//`-kommentar som hamnar på en minifierad rad kommenterar bort resten av filen.
 - Filer flyttas som filer (git eller filuppladdning), aldrig via urklipp – urklipp förstör radbrytningar.
+
+## Utseende
+Färger (`C`), typsnitt (`F`) och textstorlekar (`FS`) bestäms på ett ställe överst i JSX-blocket. Skriv aldrig hexfärger, typsnittsnamn eller rem-storlekar direkt i komponenterna.
+
+## Regler som skyddar datan
+- `dbLoadState` returnerar null bara när nyckeln saknas och kastar vid fel. Fånga aldrig felet och fortsätt med tomt värde: nästa sparning skriver då över riktig data. Går inläsningen inte visas en felskärm utan vyer.
+- Redigering av ett gammalt pass går via `startEdit`/`endEdit`, och alla vybyten via `go()`. Ett formulär med `id` sparas aldrig som utkast.
+- Rutiner läses om ur databasen före varje skrivning.
+- Datum räknas alltid lokalt med `todayStr()`, aldrig `toISOString()`.
+- Backupen (`dbBackup`) tar alla pass och alla nycklar i `app_state` utom utkastet. Nya nycklar följer med av sig själva.
+- WW går inte längre att logga, men det pass som finns ska fortsätta att visas. `pass-index` och `pass-outcomes` är rester från det borttagna schemat och används inte.
 
 ## Planen bor i databasen, inte i koden
 
@@ -23,9 +35,9 @@ En rad per pass. Text före ett kolon blir etikett. `week` är ISO-vecka – kor
 
 **`goals`** – mål plus överstyrningar per program under `prog_<id>` (`abf1`, `giant`, `host`, `goal`):
 ```json
-{"prog_goal":{"period":"...","dateEnd":"2027-03-31","status":"Nu 26 set · 30 EMOM mars 2027","structure":"...","startGoal":"...","endGoal":"...","progression":"...","notes":"..."}}
+{"prog_goal":{"period":"...","dateEnd":"2027-03-31","status":"Nu 26 set · 30 EMOM mars 2027","structure":"...","dateRange":"2027-07-01","duration":"...","startGoal":"...","endGoal":"...","progression":"...","notes":"..."}}
 ```
-Alla fält är frivilliga; de som saknas faller tillbaka på `PROGRAM_PLAN`. Tom sträng betyder medvetet tomt. `status` visas som parentes på förstasidan och är rätt ställe för "var vi faktiskt står nu". `dateEnd` styr om programmet visas som avklarat.
+Alla fält är frivilliga; de som saknas faller tillbaka på `PROGRAM_PLAN`. Tom sträng betyder medvetet tomt. `status` visas som parentes på förstasidan och är rätt ställe för "var vi faktiskt står nu". `dateRange` är startdatum, `dateEnd` slutdatum; de styr om programmet visas som pågående eller avklarat.
 
 ## Säkerhet
 - Inloggning krävs (formuläret längst ner i `traningshub.html` startar appen via `window.__startHub`). Samma konto som Gläntan.
