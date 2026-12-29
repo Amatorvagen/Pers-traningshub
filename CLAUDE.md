@@ -39,6 +39,9 @@ En rad per pass. Text före ett kolon blir etikett. `week` är ISO-vecka – kor
 ```
 Alla fält är frivilliga; de som saknas faller tillbaka på `PROGRAM_PLAN`. Tom sträng betyder medvetet tomt. `status` visas som parentes på förstasidan och är rätt ställe för "var vi faktiskt står nu". `dateRange` är startdatum, `dateEnd` slutdatum; de styr om programmet visas som pågående eller avklarat.
 
+## Design
+Appen ska ha samma stil som Gläntan (Pers privata lista). Läs `DESIGN.md` innan du ändrar något i utseendet och följ den: färger, typsnitt, mått, byggstenar och en föreslagen ordning för omgörningen längst ner. Ändra bara utseendet, inte logiken eller datan, när stilen byts. Originalet ligger i Amatorvagen/pers-lista, `glantan/DESIGN.md`.
+
 ## Säkerhet
 - Inloggning krävs (formuläret längst ner i `traningshub.html` startar appen via `window.__startHub`). Samma konto som Gläntan.
 - training_logs och app_state har kolumnen owner (default auth.uid()). Begränsande policy `hub_only_owner` släpper bara igenom ägarens rader; anon har inga rättigheter. Ändra aldrig så att något blir läsbart för anon.
