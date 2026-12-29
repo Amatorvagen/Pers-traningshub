@@ -42,6 +42,8 @@ Alla fält är frivilliga; de som saknas faller tillbaka på `PROGRAM_PLAN`. Tom
 ## Design
 Appen ska ha samma stil som Gläntan (Pers privata lista). Läs `DESIGN.md` innan du ändrar något i utseendet och följ den: färger, typsnitt, mått, byggstenar och en föreslagen ordning för omgörningen längst ner. Ändra bara utseendet, inte logiken eller datan, när stilen byts. Originalet ligger i Amatorvagen/pers-lista, `glantan/DESIGN.md`.
 
+Färgerna följer årstiderna och delas med Gläntan. Använd Gläntans variabler i `C` (`var(--bg)`, `var(--forest)` …), aldrig hexvärden för dem. `lib/sasong.js` hämtar dem från https://glantan.vercel.app/sasonger.json och har en reserv i filen; den är färdig men ska kopplas in när stilen byts (se DESIGN.md, Till träningshubben). Årstidernas färger ändras i Gläntan, inte här. Inget säsongsinslag får röra sig under ett pass.
+
 ## Säkerhet
 - Inloggning krävs (formuläret längst ner i `traningshub.html` startar appen via `window.__startHub`). Samma konto som Gläntan.
 - training_logs och app_state har kolumnen owner (default auth.uid()). Begränsande policy `hub_only_owner` släpper bara igenom ägarens rader; anon har inga rättigheter. Ändra aldrig så att något blir läsbart för anon.

@@ -15,6 +15,10 @@ En glänta i skogen: lugn, luftig, varm sand och mjuk skogsgrönt. Stor text, my
 
 ## Färger
 
+Utseendet följer årstiderna. Det är alltid samma variabelnamn; värdena byts efter datum. Skriv därför `var(--bg)`, `var(--forest)` och så vidare i koden, aldrig hexvärdet.
+
+Källan är `shared/sasonger.json` i Amatorvagen/pers-lista, publicerad på https://glantan.vercel.app/sasonger.json. Grunden nedan är våren och gäller också sommar och höst tills de är ritade.
+
 ```css
 :root {
   --bg: #EDE6D9;      /* sand, sidans botten */
@@ -105,26 +109,47 @@ Minst 13 px. Siffror som jämförs får `font-variant-numeric: tabular-nums`. Bi
 - Rörelse är sparsam och korta övergångar är nog (0,15 s). Respektera `prefers-reduced-motion`.
 - Inställningar som sällan används ligger undan, under Mer eller Inställningar.
 
-## Vintertemat (valfritt)
+## Årstiderna
 
-1 december till sista februari byts samma variabler på `html.winter`:
+| Årstid | Datum | Läge |
+|---|---|---|
+| Vinter | 1 december till sista februari | klar |
+| Vår | 1 mars till 31 maj | grunden ovan, kan göras om före 1 mars |
+| Sommar | 1 juni till 31 augusti | inte ritad, grunden gäller |
+| Höst | 1 september till 30 november | inte ritad, grunden gäller |
+
+- **Gemensamt för apparna:** färger, datum och känsla.
+- **Eget i varje app:** bilder och detaljer. Snö, granar och ljusslingor hör till Gläntan. Träningshubben har bara färgerna och kanske en liten detalj, och inget som rör sig under ett pass.
+
+Vinterns värden (en säsong anger bara det som skiljer från grunden):
 
 ```css
-html.winter { --bg: #DCE6EB; --band: #C2D5DE; --card: #F0F5F7; --ink: #1E2F35; --ink2: #2F4F55; --mut: #44565D; --faint: #51646B; --line: #C6D3D9; --forest: #1F4B45; --soft: #CFE0E4; --ring: #9DB4BD; --ringk: #64808A; --shadow: rgba(28, 58, 70, .16); }
+--bg: #DCE6EB; --band: #C2D5DE; --card: #F0F5F7; --ink: #1E2F35; --ink2: #2F4F55; --mut: #44565D; --faint: #51646B; --line: #C6D3D9; --forest: #1F4B45; --soft: #CFE0E4; --ring: #9DB4BD; --ringk: #64808A; --shadow: rgba(28, 58, 70, .16);
 ```
-
-Snö, granar och ljusslingor finns i `glantan/src/winter.css` och `winter.js` i Amatorvagen/pers-lista. Ta grundstilen först.
 
 ## Till träningshubben
 
-Hubben har redan alla färger samlade i objektet `C` i `traningshub.html`. Börja där: byt värdena och låt namnen stå, så följer nästan hela appen med utan att logiken rörs. Förslag:
+Hubben har redan alla färger samlade i objektet `C` i `traningshub.html`. Byt hexvärdena mot Gläntans variabler och låt namnen stå, så följer nästan hela appen med utan att logiken rörs, och årstiderna byts av sig själva.
+
+**1. Ladda säsongen.** `lib/sasong.js` ligger färdig i hubbens repo men är inte inkopplad. Den hämtar färgerna från Gläntan, minns de senaste och har egna i reserv om filen inte går att nå. Lägg den i `<head>` i `traningshub.html`, före `<style>`, så att färgerna finns från första bilden:
+
+```html
+<meta name="theme-color" content="#D3E0D2">
+<script src="lib/sasong.js"></script>
+```
+
+Byt också `body { background: #F0E8DE }` mot `var(--bg)`.
+
+**2. Byt värdena i `C`:**
 
 ```js
-bg:"#EDE6D9", surface:"#FFFFFF", surfaceAlt:"#F6F1E8",
-border:"#DCD3C2", border2:"#A9BBAA", text:"#26332B", muted:"#5C665F", faint:"#5F6962",
-accent:"#2F4A3A", accentLight:"#DCE7D8", accentMid:"#4E7A5C",
-shadow:"rgba(47,74,58,0.14)", navText:"#3E5A48", navActive:"#2F4A3A",
+bg:"var(--bg)", surface:"var(--white)", surfaceAlt:"var(--card)",
+border:"var(--line)", border2:"var(--ring)", text:"var(--ink)", muted:"var(--mut)", faint:"var(--faint)",
+accent:"var(--forest)", accentLight:"var(--soft)", accentMid:"#4E7A5C",
+shadow:"var(--shadow)", navText:"var(--ink2)", navActive:"var(--forest)",
 ```
+
+Variablerna fungerar i `style` och i SVG:ens `fill`, `stroke` och `stopColor`, men inte om en färg sätts ihop med ett tillägg (`C.accent + "22"`) eller ritas på en canvas.
 
 Därefter, i den här ordningen:
 
@@ -134,4 +159,4 @@ Därefter, i den här ordningen:
 4. **Passfärgerna** (press, ABC, Giant, puls): behåll att de skiljer sig åt, men dämpa dem till kategorifärgerna ovan och använd dem som prick eller linje i stället för fyllda rutor med kant.
 5. **Timern och pågående pass:** behåll stora siffror och stora knappar. Läsbarhet på avstånd går före det luftiga.
 
-Kontrollera kontrasten när färgerna är bytta (minst 4,5:1 för text) och titta på diagrammen särskilt.
+Kontrollera kontrasten när färgerna är bytta (minst 4,5:1 för text), både i vinter och i grunden, och titta på diagrammen särskilt. Datorns datum avgör årstiden: ställ om det, eller sätt variablerna för hand, för att se den andra.
