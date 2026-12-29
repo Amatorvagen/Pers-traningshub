@@ -9,9 +9,29 @@
 <meta name="apple-mobile-web-app-title" content="Friggan">
 <meta name="theme-color" content="#D3E0D2">
 <script src="lib/sasong.js"></script>
-<link rel="icon" href="lib/ikon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="lib/ikon-180.png">
-<link rel="manifest" href="lib/friggan.webmanifest">
+<link rel="icon" id="ikon" href="lib/ikon-vinter.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" id="hemikon" href="lib/ikon-vinter-180.png">
+<link rel="manifest" id="manifest" href="lib/friggan-vinter.webmanifest">
+<script>
+/* Årstiden för bilden och ikonen, samma gränser som i lib/sasong.js. Telefonen sparar ikonen
+   som gäller när appen läggs till på hemskärmen och byter den inte sedan. */
+window.arstid = function (d) {
+  var m = (d || new Date()).getMonth();
+  return m === 11 || m < 2 ? "vinter" : m < 5 ? "var" : m < 8 ? "sommar" : "host";
+};
+(function () {
+  function satt() {
+    var a = window.arstid(), $ = function (id) { return document.getElementById(id); };
+    $("ikon").href = "lib/ikon-" + a + ".svg";
+    $("hemikon").href = "lib/ikon-" + a + "-180.png";
+    $("manifest").href = "lib/friggan-" + a + ".webmanifest";
+    if ($("hubikon")) $("hubikon").src = "lib/ikon-" + a + ".svg";
+  }
+  satt();
+  document.addEventListener("DOMContentLoaded", satt);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) satt(); });
+})();
+</script>
 <title>Friggan</title>
 <script src="lib/react-18.3.1.min.js"></script>
 <script src="lib/react-dom-18.3.1.min.js"></script>
@@ -103,10 +123,7 @@ ok:"var(--forest)",warn:"var(--warn)",err:"var(--warn)",
 /* ══ FRIGGAN ══ Bilden i toppytan. Årstiden följer datumet, samma gränser som i lib/sasong.js.
    Ett ljus tänds för varje pass i veckan: lampan, fönstret, sedan en lykta i taget på gräset.
    Bilden rör sig aldrig. Den enda platsen i appen med egna fasta färger är SCEN. */
-function arstid(d) {
-const m = (d||new Date()).getMonth();
-return m===11||m<2 ? "vinter" : m<5 ? "var" : m<8 ? "sommar" : "host";
-}
+const arstid = window.arstid;
 const SCEN = {
 vagg:"#E6B84F",vaggSida:"#CB9C3C",ribba:"#D2A340",ribbaSida:"#B78A31",skugga:"#A87B27",foder:"#FBF8F1",foderSkugga:"#D5DAD6",
 tak:"#4C565A",ruta:"#33424A",ljus:"#FFDB8C",sken:"#FFC65C",lampaAv:"#F6EBD3",jarn:"#2E3536",
@@ -2206,7 +2223,7 @@ return (
 {selectedLog&&<LogDetailModal l={selectedLog} onClose={()=>setSelectedLog(null)} onEdit={startEdit} deleteLog={deleteLog} onClearHR={clearHR}/>}
 {selectedProgram&&<ProgramModal prog={selectedProgram} onClose={()=>setSelectedProgram(null)}/>}
 <nav className="flikar" aria-label="Meny">
-<div className="marke"><img src="lib/ikon.svg" alt=""/>Friggan</div>
+<div className="marke"><img src={`lib/ikon-${arstid()}.svg`} alt=""/>Friggan</div>
 {NAV.map(([v,label])=>(
 <button key={v} onClick={()=>go(v)} className={view===v?"on":""} aria-current={view===v?"page":undefined}>{label}</button>
 ))}
@@ -2980,7 +2997,7 @@ window.__startHub = () => ReactDOM.createRoot(document.getElementById("root")).r
 </style>
 <div class="hubauth" id="hubauth" hidden>
   <form id="hubform" autocomplete="on">
-    <img src="lib/ikon.svg" alt="">
+    <img id="hubikon" src="lib/ikon-vinter.svg" alt="">
     <h1>Friggan</h1>
     <p id="hubsub">Logga in.</p>
     <label for="hubemail">E-post</label>

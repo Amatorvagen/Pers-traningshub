@@ -18,7 +18,7 @@ Stilen är släkt med Gläntan och beskrivs i `DESIGN.md`. Färger (`C`), typsni
 - Färgerna i `C` är css-variabler från `lib/sasong.js`, som byter dem efter årstid. De går inte att sätta ihop med tillägg (`C.accent + "22"`).
 - Passfärgerna används som prick eller linje, inte som text eller stora ytor. Minst 13 px text.
 - `Friggan` är bilden på förstasidan. `arstid()` väljer årstid, och ett ljus tänds per pass i veckan: lampan, fönstret, sedan en lykta i taget. Bildens färger ligger i `SCEN`. Den rör sig aldrig och visas inte när man loggar.
-- Lexend, ikonen (`ikon.svg` är källan till png-filerna) och `friggan.webmanifest` ligger i `lib/`.
+- Lexend, ikonerna och manifesten ligger i `lib/`. Det finns en ikon per årstid (`ikon-<årstid>.svg` är källan till png-filerna, `vinter`, `var`, `sommar`, `host`), och skriptet i `<head>` väljer efter datum med `window.arstid()`.
 
 ## Regler som skyddar datan
 - `dbLoadState` returnerar null bara när nyckeln saknas och kastar vid fel. Fånga aldrig felet och fortsätt med tomt värde: nästa sparning skriver då över riktig data. Går inläsningen inte visas en felskärm utan vyer.
