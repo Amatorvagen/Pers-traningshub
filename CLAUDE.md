@@ -40,7 +40,7 @@ Stilen är släkt med Gläntan och beskrivs i `DESIGN.md`. Färger (`C`), typsni
 ```
 En rad per pass. Text före ett kolon blir etikett. Rader som börjar med en veckodag (Mån, Tis …) visas som dagar; övriga rader samlas under "Anteckningar" längst ner i kortet. `week` är ISO-vecka – kortet visas bara under den veckan och går sedan tomt igen, vilket är avsikten: det tomma kortet är påminnelsen om att summera veckan. Skriv aldrig en plan för en vecka som redan passerat.
 
-**`goals`** – mål plus överstyrningar per program under `prog_<id>` (`abf1`, `giant`, `host`, `goal`):
+**`goals`** – mål plus överstyrningar per program under `prog_<id>` (`abf1`, `giant`, `host`, `hyper`, `goal`):
 ```json
 {"prog_goal":{"period":"...","dateEnd":"2027-03-31","status":"Nu 26 set · 30 EMOM mars 2027","structure":"...","dateRange":"2027-07-01","duration":"...","startGoal":"...","endGoal":"...","progression":"...","notes":"..."}}
 ```
