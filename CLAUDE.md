@@ -17,7 +17,7 @@ Stilen är släkt med Gläntan och beskrivs i `DESIGN.md`. Färger (`C`), typsni
 
 - Färgerna i `C` är css-variabler från `lib/sasong.js`, som byter dem efter årstid. De går inte att sätta ihop med tillägg (`C.accent + "22"`).
 - Passfärgerna används som prick eller linje, inte som text eller stora ytor. Minst 13 px text.
-- `Friggan` är bilden på förstasidan. `arstid()` väljer årstid, och ett ljus tänds per pass i veckan: lampan, fönstret, sedan en lykta i taget. Bildens färger ligger i `SCEN`. Bilden rör sig aldrig. På vintern faller snö över sidorna (`Snofall`), glesare i Logga, och inte alls om telefonen har minskad rörelse på.
+- `Friggan` är bilden på förstasidan. `arstid()` väljer årstid, och ett ljus tänds per pass i veckan: lampan, fönstret, sedan en lykta i taget. En fågel landar för varje bockad rutin i veckan (`FAGLAR`), och arten följer årstiden. Bildens färger ligger i `SCEN`. Bilden rör sig aldrig. På vintern faller snö över sidorna (`Snofall`), glesare i Logga, och inte alls om telefonen har minskad rörelse på.
 - Lexend, ikonerna och manifesten ligger i `lib/`. Det finns en ikon per årstid (`ikon-<årstid>.svg` är källan till png-filerna, `vinter`, `var`, `sommar`, `host`), och skriptet i `<head>` väljer efter datum med `window.arstid()`.
 
 ## Regler som skyddar datan
@@ -38,7 +38,7 @@ Stilen är släkt med Gläntan och beskrivs i `DESIGN.md`. Färger (`C`), typsni
 ```json
 {"week":"2026-W46","text":"Tis: ABC 20 kg · 18 set @ 1:40\nTor: Press · 7 clean + 3 press @ 24 kg\nLör: ABC 24 kg · 19 set @ 1:35","updated":"2026-11-09"}
 ```
-En rad per pass. Text före ett kolon blir etikett. Rader som börjar med en veckodag (Mån, Tis …) visas som dagar; övriga rader samlas under "Anteckningar" längst ner i kortet. `week` är ISO-vecka – kortet visas bara under den veckan och går sedan tomt igen, vilket är avsikten: det tomma kortet är påminnelsen om att summera veckan. Skriv aldrig en plan för en vecka som redan passerat.
+En rad per pass. Text före ett kolon blir etikett. Rader som börjar med en veckodag (Mån, Tis …) visas som dagar; övriga rader samlas under "Anteckningar" längst ner i kortet. Appen bockar av dagarna själv utifrån loggade pass (`planStatus`), så skriv inga ✓ i texten. Rader vars text börjar med Vila, Bortrest, Ledig, Resa eller Sjuk får ingen ring. `week` är ISO-vecka – kortet visas bara under den veckan och går sedan tomt igen, vilket är avsikten: det tomma kortet är påminnelsen om att summera veckan. Skriv aldrig en plan för en vecka som redan passerat.
 
 **`goals`** – mål plus överstyrningar per program under `prog_<id>` (`abf1`, `giant`, `host`, `hyper`, `goal`):
 ```json

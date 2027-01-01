@@ -185,8 +185,33 @@ return (
 </g>
 );
 }
+/* En fågel landar för varje gång en rutin är gjord i veckan. Arten följer årstiden:
+   domherre, blåmes, talgoxe, rödhake. [x, y, vänd åt höger, på taket] */
+const FAGLAR = [[61,117,0],[254,80,1,1],[18,104,1],[298,80,0,1],[39,88,0],[320,80,1,1],[276,80,0,1],[340,80,0,1]];
+const FAGELFARG = {
+vinter:{brost:"#D9553C",rygg:"#71808C",hatta:"#27323A"},
+var:{brost:"#F2CB45",rygg:"#6B9DC6",hatta:"#4680B5"},
+sommar:{brost:"#EFC93F",rygg:"#7D8F5A",hatta:"#27323A"},
+host:{brost:"#E2813A",rygg:"#87705A",hatta:"#87705A"},
+};
+function Fagel({x, y, hoger, tid}) {
+const F = FAGELFARG[tid];
+return (
+<g transform={`translate(${x} ${y}) scale(${hoger?-1:1} 1)`}>
+<path d="M-1,-1 v3 M2,-1 v3" stroke={SCEN.jarn} strokeWidth="1"/>
+<path d="M5,-5 L14,-1.5 L12.5,1 L4,-1.5 Z" fill={F.hatta}/>
+<ellipse cx="1" cy="-6.5" rx="7.2" ry="6" fill={F.rygg}/>
+<path d="M-6,-8 Q-7,-0.5 0.5,-0.6 Q5,-1 5,-3 Q-1,-4 -2,-11 Z" fill={F.brost}/>
+<circle cx="-4" cy="-11.5" r="4.3" fill={F.hatta}/>
+<path d="M-8.3,-10.5 Q-6,-6.8 -2,-8.5 L-4,-11 Z" fill={F.brost}/>
+<path d="M-8,-12 L-10.8,-10.7 L-7.8,-10.2 Z" fill="#3A3F40"/>
+<circle cx="-5.3" cy="-12.3" r=".9" fill="#fff"/>
+<path d="M0,-8 Q6,-8.5 9,-3.5 Q3,-3 0,-8" fill={F.hatta} opacity=".55"/>
+</g>
+);
+}
 const LYKTOR = [[330,222],[208,226],[238,231],[352,230],[178,229]];
-const Friggan = React.memo(function Friggan({tid, pass}) {
+const Friggan = React.memo(function Friggan({tid, pass, rutiner}) {
 const S = SCEN[tid], vinter = tid==="vinter", sommar = tid==="sommar", host = tid==="host";
 const lampa = pass>=1, fonster = pass>=2, lyktor = LYKTOR.slice(0, Math.max(0, pass-2));
 const ribbor = []; for (let x=199;x<340;x+=7.4) ribbor.push(x);
@@ -270,6 +295,7 @@ return (
 <path d="M112,212 Q130,200 158,205 Q190,199 220,206 Q250,201 270,207 L270,216 H112 Z" fill="#fff"/><path d="M322,209 Q345,199 392,207 V218 H322 Z" fill="#fff"/>
 </g>}
 {lyktor.map((p,i)=><Lykta key={i} x={p[0]} y={p[1]}/>)}
+{FAGLAR.slice(0,rutiner||0).map((f,i)=><Fagel key={i} x={f[0]} y={f[1]-(f[3]&&vinter?13:0)} hoger={f[2]} tid={tid}/>)}
 </svg>
 );
 });
@@ -1204,7 +1230,31 @@ return (
 /* ── VECKANS PASS ──
    Fritext, en rad per pass. "Tis: ..." far etiketten fetstil, men inget
    format kravs - bade Per och en Claude-chatt ska kunna skriva rakt in. */
-function WeekPlanCard({plan, onSave}) {
+/* Vilka rader i veckoplanen är gjorda? Först loggade pass på radens dag ("Lör 2 el sön 3" räknar båda),
+   sedan pass som flyttats till en annan dag om typ och vikt stämmer. Varje pass bockar av högst en rad.
+   Ett ✓ i texten räknas också. Vilodagar har ingen ring. */
+const VILA = /^(vila|bortrest|ledig|resa|sjuk)/i;
+const utanBock = t => t.replace(/^[✓✔✅]\uFE0F?\s*/,"");
+function planStatus(rader, logs) {
+const dagar = weekDays(todayStr()), namn = ["mån","tis","ons","tor","fre","lör","sön"];
+const kvar = logs.filter(l=>dagar.includes(l.date)).sort((a,b)=>a.date.localeCompare(b.date));
+const ut = rader.map(ln=>{
+const k = ln.indexOf(":"), etikett = (k<0?ln:ln.slice(0,k)).toLowerCase(), text = k<0?"":ln.slice(k+1).trim();
+return {text, vila:VILA.test(utanBock(text)), klar:/^[✓✔✅]/.test(text), datum:dagar.filter((d,i)=>new RegExp("(^|[^a-zåäö])"+namn[i]).test(etikett))};
+});
+const ta = (r, passar) => { const i = kvar.findIndex(passar); if (i>=0) { kvar.splice(i,1); r.klar = true; } };
+for (const r of ut) if (!r.vila) ta(r, l=>r.datum.includes(l.date));
+for (const r of ut) if (!r.vila&&!r.klar) ta(r, l=>{
+if (l.type==="Annat"||!new RegExp("\\b"+l.type+"\\b","i").test(r.text)) return false;
+const kg = r.text.match(/(\d+)\s*kg/), lk = {ABC:l.abcKg,Press:l.pressKg,Giant:l.giantKg}[l.type];
+return !kg||!lk||kg[1]===String(lk);
+});
+return ut;
+}
+function PlanRing({klar}) {
+return <span role="img" aria-label={klar?"Gjort":"Inte gjort än"} style={{width:22,height:22,flexShrink:0,marginTop:1,borderRadius:"50%",display:"flex",alignItems:"center",justifyContent:"center",fontSize:FS.micro,background:klar?C.accent:"transparent",color:C.onAccent,border:`2px solid ${klar?C.accent:C.border2}`}}>{klar?"✓":""}</span>;
+}
+function WeekPlanCard({plan, logs, onSave}) {
 const wk = currentWeek();
 const live = plan && plan.week === wk ? plan : null;
 const [editing,setEditing] = useState(false);
@@ -1223,6 +1273,7 @@ const lines = live ? live.text.split("\n").map(x=>x.trim()).filter(Boolean) : []
 /* Rader som börjar med en veckodag är dagar. Resten är anteckningar och hamnar under strecket. */
 const isDay = ln => /^(mån|tis|ons|tor|fre|lör|sön)/i.test(ln);
 const days = lines.filter(isDay), notes = days.length ? lines.filter(ln=>!isDay(ln)) : [];
+const status = planStatus(days, logs);
 
 return (
 <div style={{background:C.surface,borderRadius:20,padding:"16px 18px"}}>
@@ -1248,9 +1299,12 @@ style={{...IS,fontSize:"16px",resize:"vertical",lineHeight:1.6}}/>
 {(days.length?days:lines).map((ln,i)=>{
 const m = ln.match(/^([^:]{1,16}):\s*(.+)$/);
 return (
-<div key={i} style={{padding:"10px 0",borderTop:i?`1px solid ${C.border}`:"none",fontSize:m?FS.lead:FS.body,lineHeight:1.4}}>
+<div key={i} style={{display:"flex",gap:12,padding:"10px 0",borderTop:i?`1px solid ${C.border}`:"none",fontSize:m?FS.lead:FS.body,lineHeight:1.4}}>
+{days.length>0&&(status[i].vila?<span style={{width:22,flexShrink:0}}/>:<PlanRing klar={status[i].klar}/>)}
+<div style={{flex:1,minWidth:0}}>
 {m&&<div style={{fontSize:FS.small,fontWeight:600,color:C.accentMid,marginBottom:2}}>{m[1]}</div>}
-<div style={{color:m?C.text:C.muted}}>{m?m[2]:ln}</div>
+<div style={{color:m&&!(status[i]&&status[i].vila)?C.text:C.muted}}>{m?utanBock(m[2]):ln}</div>
+</div>
 </div>
 );
 })}
@@ -2537,8 +2591,7 @@ await fetchShared();
 }
 
 const NAV=[
-["home","Hem"],["log","Logga"],["history","Historik"],["chart","Trend"],
-["habits","Rutiner"],["settings","Mer"],
+["home","Hem"],["log","Logga"],["habits","Rutiner"],["history","Historik"],["chart","Trend"],["settings","Mer"],
 ];
 const RUBRIK={home:"Friggan",log:form.id?"Redigera pass":"Logga pass",history:"Historik",chart:"Trend",habits:"Rutiner",settings:"Inställningar"};
 
@@ -2563,6 +2616,7 @@ const allLogsSorted = [...logs].sort((a,b)=>a.date.localeCompare(b.date));
 
 /* Ljusen i Friggan: ett per loggat pass den här veckan. */
 const veckansPass = logs.filter(l=>l.date&&isoWeek(new Date(l.date+"T12:00:00"))===currentWeek()).length;
+const veckansRutiner = weekDays(todayStr()).reduce((n,d)=>n+Object.values(habits[d]||{}).filter(Boolean).length,0);
 const idag = new Date().toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"});
 
 return (
@@ -2582,9 +2636,9 @@ return (
 <div className="bandtext">
 <div className="kick">{view==="home"?idag.charAt(0).toUpperCase()+idag.slice(1):"Friggan"}</div>
 <h1>{RUBRIK[view]}</h1>
-{view==="home"&&<div className="ljus">{veckansPass===0?"Inget ljus tänt än i veckan":veckansPass===1?"1 pass i veckan":`${veckansPass} pass i veckan`}</div>}
+{view==="home"&&<div className="ljus">{veckansPass+veckansRutiner===0?"Inget ljus tänt än i veckan":`${veckansPass} pass${veckansRutiner?` och ${veckansRutiner} ${veckansRutiner===1?"rutin":"rutiner"}`:""} i veckan`}</div>}
 </div>
-{view==="home"&&<div className="bild"><Friggan tid={arstid()} pass={veckansPass}/></div>}
+{view==="home"&&<div className="bild"><Friggan tid={arstid()} pass={veckansPass} rutiner={veckansRutiner}/></div>}
 </header>
 </div>
 
@@ -2595,7 +2649,7 @@ return (
 const last=logs[0];
 return (
 <div style={{display:"flex",flexDirection:"column",gap:12,maxWidth:"none"}}>
-<WeekPlanCard plan={weekPlan} onSave={saveWeekPlan}/>
+<WeekPlanCard plan={weekPlan} logs={logs} onSave={saveWeekPlan}/>
 <RoutineToday routines={routines} habits={habits} onToggle={toggleHabit}/>
 
 <div style={cardStyle}>
