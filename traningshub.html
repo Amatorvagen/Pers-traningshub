@@ -1918,7 +1918,20 @@ stroke={C.text} strokeWidth="0.4" opacity="0.25"/>
 );
 }
 
-function LogDetailModal({l, onClose, onEdit, deleteLog, onClearHR}) {
+/* Kom pulsbandet på för sent? Då räknas pulsen från rätt set. 1 = från början. Gäller ABC och Giant,
+   där pulsen delas upp per set med hjälp av intervallet. */
+const harStartSet = l => l.type==="ABC"||l.type==="Giant";
+function StartSet({value, max, onChange, bg}) {
+const v = Math.max(1, Number(value)||1), knapp = {...quiet,background:bg||quiet.background,width:46,minHeight:46,padding:0,fontSize:FS.title,flexShrink:0};
+return (
+<div style={{display:"flex",alignItems:"center",gap:12}}>
+<button onClick={()=>onChange(v-1)} disabled={v<=1} aria-label="Ett set tidigare" style={{...knapp,opacity:v<=1?0.4:1}}>−</button>
+<span aria-live="polite" style={{fontSize:FS.lead,color:C.text,minWidth:92,textAlign:"center"}}>{v===1?"Från start":`Från set ${v}`}</span>
+<button onClick={()=>onChange(v+1)} disabled={!!max&&v>=max} aria-label="Ett set senare" style={{...knapp,opacity:max&&v>=max?0.4:1}}>+</button>
+</div>
+);
+}
+function LogDetailModal({l, onClose, onEdit, deleteLog, onClearHR, onSetStart}) {
 const [confirmHR,setConfirmHR]=useState(false);
 if (!l) return null;
 const feeling = l.feeling ?? 2;
@@ -2057,6 +2070,12 @@ return (
 {drift&&<div><div style={{fontSize:FS.micro,color:C.faint}}>Pulsdrift</div><div style={{fontSize:FS.title,fontWeight:600,color:C.text}}>{drift.drift>0?"+":""}{drift.drift}</div></div>}
 </div>
 <HRChart hr={l.hr} setData={setData}/>
+{onSetStart&&harStartSet(l)&&(
+<div style={{marginTop:12,paddingTop:12,borderTop:`1px solid ${C.border}`,display:"flex",alignItems:"center",justifyContent:"space-between",gap:10,flexWrap:"wrap"}}>
+<span style={{fontSize:FS.small,fontWeight:600,color:C.accentMid}}>Pulsband på</span>
+<StartSet bg={C.surface} value={l.hrStartSet} max={Number((l.type==="Giant"?l.giantSets:l.sets)||0)} onChange={v=>onSetStart(l.id,v)}/>
+</div>
+)}
 {setData&&setData.partial&&(
 <div style={{fontSize:FS.micro,color:C.warn,background:C.surfaceAlt,border:"none",borderRadius:10,padding:"5px 8px",marginTop:6}}>
 Mätningen startade vid set {setData.startSet} av {setData.totalSets} – set 1–{setData.startSet-1} saknas
@@ -2330,6 +2349,7 @@ const habitQueue = useRef(Promise.resolve());
 const viewRef = useRef("home");
 const [polar,setPolar]=useState(null);
 const [polarPass,setPolarPass]=useState([]);
+const startSetQueue = useRef(Promise.resolve());
 const polarSyncAt = useRef(0), polarBusy = useRef(false), polarTried = useRef(new Set()), polarJakt = useRef(null), logsRef = useRef([]);
 logsRef.current = logs;
 viewRef.current = view;
@@ -2477,6 +2497,7 @@ if (!form.date||!form.type||saving) return;
 const isEditing = !!form.id;
 const {intervalRaw:_ir, ...formClean} = form;
 const entry={...formClean, id: isEditing ? String(form.id) : String(Date.now())};
+if (!harStartSet(entry)||!(entry.hrStartSet>1)) delete entry.hrStartSet;
 setSaving(true);
 try {
 await dbSaveLog(entry);
@@ -2564,14 +2585,21 @@ setSelectedLog(null);
 } catch(e) { alert("Kunde inte ta bort pulsdatan: "+e.message); }
 }
 
+/* Visas direkt. Skrivningen läser om passet först och köas, så att snabba tryck inte kör om varandra. */
 async function saveHrStart(logId, startSet) {
-const target = logs.find(l=>String(l.id)===String(logId));
-if (!target) return;
 const v = Math.max(1, Number(startSet)||1);
-const updated = {...target, hrStartSet: v>1 ? v : undefined};
-if (v<=1) delete updated.hrStartSet;
-await dbSaveLog(updated);
-setLogs(prev=>prev.map(l=>String(l.id)===String(logId)?updated:l));
+const satt = l => { const u = {...l}; if (v>1) u.hrStartSet = v; else delete u.hrStartSet; return u; };
+setLogs(prev=>prev.map(l=>String(l.id)===String(logId)?satt(l):l));
+startSetQueue.current = startSetQueue.current.then(async()=>{
+try {
+const target = (await dbLoadLogs()).find(l=>String(l.id)===String(logId));
+if (target) await dbSaveLog(satt(target));
+} catch(e) {
+alert("Kunde inte spara: "+e.message);
+fetchShared().catch(()=>{});
+}
+});
+return startSetQueue.current;
 }
 
 async function saveHR(logId, hrData) {
@@ -2621,7 +2649,7 @@ const idag = new Date().toLocaleDateString("sv-SE",{weekday:"long",day:"numeric"
 
 return (
 <div style={{background:C.bg,minHeight:"100vh",color:C.text,fontFamily:F.body}}>
-{selectedLog&&<LogDetailModal l={selectedLog} onClose={()=>setSelectedLog(null)} onEdit={startEdit} deleteLog={deleteLog} onClearHR={clearHR}/>}
+{selectedLog&&<LogDetailModal l={logs.find(x=>String(x.id)===String(selectedLog.id))||selectedLog} onSetStart={saveHrStart} onClose={()=>setSelectedLog(null)} onEdit={startEdit} deleteLog={deleteLog} onClearHR={clearHR}/>}
 {selectedProgram&&<ProgramModal prog={selectedProgram} onClose={()=>setSelectedProgram(null)}/>}
 {arstid()==="vinter"&&<Snofall antal={view==="log"?12:30}/>}
 <nav className="flikar" aria-label="Meny">
@@ -2974,6 +3002,11 @@ style={{background:C.bg,border:`1px dashed ${C.border2}`,color:C.muted,padding:"
 </>
 )}
 
+{harStartSet(form)&&(
+<Row label="Pulsband på">
+<StartSet value={form.hrStartSet} max={Number((form.type==="Giant"?form.giantSets:form.sets)||0)} onChange={v=>setForm({...form,hrStartSet:v})}/>
+</Row>
+)}
 <Row label="Känsla">
 <div style={{display:"flex",gap:8}}>
 {FEELINGS.map((f,i)=>(

@@ -52,7 +52,7 @@ Alla fält är frivilliga; de som saknas faller tillbaka på `PROGRAM_PLAN`. Tom
 ```
 Högst två utan `end` åt gången. `goal` är gånger per vecka. Byt rutin genom att sätta `end` på den gamla och lägga till en ny med nytt `id`; ta aldrig bort gamla, då tappar bockarna sitt namn.
 
-**`cycling`** – cykelturerna, äldst först: `{"rides":[["2026-12-17 15:27",29.5,7.84,122,"F"]],"updated":"2026-12-29"}` = start, minuter, km, snittpuls (eller null), källa (F Fitness, S Strava, G genvägen). Turerna till 17 december 2026 är inlästa ur Apples hälsoexport; nya kommer från genvägen "Cykling till Friggan" på Pers iPhone via edge-funktionen `cykling` (källa i `supabase/functions/`, tabell i `supabase/cykling.sql`). Genvägen skickar råa bitar av cykeldistans och puls, funktionen bygger turerna. Nyckeln skapas i Friggan under Mer, kan bara lägga till turer och sparas bara som kontrollsumma. Rådata sparas; orimliga tider rättas vid visning (`rideMin`). Pendlingens form jämförs bara mellan år, aldrig mellan årstider.
+**`cycling`** – cykelturerna, äldst först: `{"rides":[["2026-12-17 15:27",29.5,7.84,122,"F"]],"updated":"2026-12-29"}` = start, minuter, km, snittpuls (eller null), källa (F Fitness, S Strava, G genvägen). Turerna till 17 december 2026 är inlästa ur Apples hälsoexport; nya kommer från genvägen "Cykling till Friggan" på Pers iPhone via edge-funktionen `cykling` (källa i `supabase/functions/`, tabell i `supabase/cykling.sql`). Nyckel och turer känns igen på innehållet, inte på fältens namn. Genvägen skickar råa bitar av cykeldistans och puls, funktionen bygger turerna. Nyckeln skapas i Friggan under Mer, kan bara lägga till turer och sparas bara som kontrollsumma. Rådata sparas; orimliga tider rättas vid visning (`rideMin`). Pendlingens form jämförs bara mellan år, aldrig mellan årstider.
 
 ## Design
 Appen ska ha samma stil som Gläntan (Pers privata lista). Läs `DESIGN.md` innan du ändrar något i utseendet och följ den: färger, typsnitt, mått, byggstenar. Friggan är en egen, besläktad app: den gula boden är dess, granar och ljusslingor hör till Gläntan. Originalet ligger i Amatorvagen/pers-lista, `glantan/DESIGN.md`.
@@ -65,6 +65,8 @@ Pulsen hämtas från Polar Flow via AccessLink. Edge-funktionen `polar-callback`
 - Funktionen driftsätts med `verify_jwt = false`, eftersom Polar anropar den utan inloggning. Den kontrollerar själv: `state` vid anslutning, HMAC-signatur på webbhooken, Pers inloggning för allt annat. Ta inte bort någon av kontrollerna.
 - `POLAR_CLIENT_ID` och `POLAR_CLIENT_SECRET` ligger som hemligheter i Supabase. `polar_auth` (token) får aldrig bli läsbar från appen.
 - Polar lämnar bara ut pass som laddats upp efter anslutningen, högst 30 dagar bakåt. Äldre pass importeras som TCX-fil.
+
+Kom pulsbandet på för sent sparas `hrStartSet` på passet (vilket set mätningen började på, saknas = från start). Det sätts i Logga eller på det öppna passet (`StartSet`, `saveHrStart`), bara för ABC och Giant. Pulsvärdena räknas om vid visning; rådata ändras aldrig.
 
 ## Säkerhet
 - Inloggning krävs (formuläret längst ner i `traningshub.html` startar appen via `window.__startHub`). Samma konto som Gläntan.

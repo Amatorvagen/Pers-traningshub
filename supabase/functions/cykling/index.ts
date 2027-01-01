@@ -120,7 +120,11 @@ Deno.serve(async (req) => {
     const kropp = await req.text();
     if (kropp.length > 3_000_000) return text("För mycket data.", 413);
     let d; try { d = JSON.parse(kropp); } catch { return text("Friggan kunde inte läsa det som skickades.", 400); }
-    if (typeof d?.nyckel === "string" && typeof d?.data === "string") return await franTelefonen(d.nyckel, d.data);
+    /* Nyckeln och turerna känns igen på innehållet, så att det inte spelar någon roll vad fälten heter i genvägen. */
+    const falt = d && typeof d === "object" ? Object.values(d).filter((x): x is string => typeof x === "string").map((x) => x.trim()) : [];
+    const nyckel = falt.find((x) => /^[0-9a-f]{48}$/i.test(x)), data = falt.find((x) => /^C(\s|$)/.test(x));
+    if (nyckel && data) return await franTelefonen(nyckel.toLowerCase(), data);
+    if (!req.headers.get("authorization")) return text(!falt.length ? "Friggan fick inga fält. Lägg till nyckel och data i genvägen." : !nyckel ? "Nyckeln saknas eller är inte hel. Kopiera den igen från Friggan." : "Turerna saknas. Fältet data ska innehålla Text från rutan med P.", 400);
     return await franAppen(req, d?.action);
   } catch (e) { console.error((e as Error).message); return json({ error: "Något gick fel" }, 500); }
 });
