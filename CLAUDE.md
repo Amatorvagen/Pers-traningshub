@@ -17,7 +17,7 @@ Stilen är släkt med Gläntan och beskrivs i `DESIGN.md`. Färger (`C`), typsni
 
 - Färgerna i `C` är css-variabler från `lib/sasong.js`, som byter dem efter årstid. De går inte att sätta ihop med tillägg (`C.accent + "22"`).
 - Passfärgerna används som prick eller linje, inte som text eller stora ytor. Minst 13 px text.
-- `Friggan` är bilden på förstasidan. `arstid()` väljer årstid, och ett ljus tänds per pass i veckan: lampan, fönstret, sedan en lykta i taget. Rutinerna ger högst en fågel per dag, alltså sju i veckan: den är i luften (`FLYGER`) när någon av dagens rutiner är gjord och landar (`FAGLAR`) när alla är det (`fagelFor`). Arten följer årstiden. Bildens färger ligger i `SCEN`. Bilden rör sig aldrig. På vintern faller snö över sidorna (`Snofall`), glesare i Logga, och inte alls om telefonen har minskad rörelse på.
+- `Friggan` är bilden på förstasidan. `arstid()` väljer årstid, och ett ljus tänds per pass i veckan: lampan, fönstret, sedan en lykta i taget. Rutinerna ger högst en fågel per dag, alltså sju i veckan: den är i luften (`FLYGER`) när någon av dagens rutiner är gjord och landar (`FAGLAR`) när alla är det (`fagelFor`). Arten följer årstiden. Fåglarna förklaras medvetet inte i text (Pers val: subtilt). Trädet är Pers äppelträd (`Appeltrad`), beskuret som ett paraply. Bildens färger ligger i `SCEN`. Bilden rör sig aldrig. På vintern faller snö över sidorna (`Snofall`), glesare i Logga, och inte alls om telefonen har minskad rörelse på.
 - Lexend, ikonerna och manifesten ligger i `lib/`. Det finns en ikon per årstid (`ikon-<årstid>.svg` är källan till png-filerna, `vinter`, `var`, `sommar`, `host`), och skriptet i `<head>` väljer efter datum med `window.arstid()`.
 
 ## Regler som skyddar datan

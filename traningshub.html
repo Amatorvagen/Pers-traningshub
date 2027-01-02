@@ -131,6 +131,7 @@ const SCEN = {
 vagg:"#E6B84F",vaggSida:"#CB9C3C",ribba:"#D2A340",ribbaSida:"#B78A31",skugga:"#A87B27",foder:"#FBF8F1",foderSkugga:"#D5DAD6",
 tak:"#4C565A",ruta:"#33424A",ljus:"#FFDB8C",sken:"#FFC65C",lampaAv:"#F6EBD3",jarn:"#2E3536",
 rosor:["#D9577B","#E98AA2","#C73E63"],syren:["#A98BC9","#C2A9DC","#8F70B5"],nypon:"#C4452F",
+bark:"#65564E",barkLjus:"#8E7D71",snitt:"#C9A883",appelblom:["#FFFFFF","#FBE3E8","#F3BFCC"],apple:"#C63D2F",kart:"#B9C95A",
 vinter:{mark:"#F4F9FB",mark2:"#DFEBF0",bak:"#9DB6C0",bak2:"#B3C8D1",gren:"#6F6A68",blad:null,sol:"#FBDCC0",granntak:"#C9D8DE",grannvagg:"#D8CDB0"},
 var:{mark:"#A9C48C",mark2:"#94B47A",bak:"#A9C3A0",bak2:"#BCD1B3",gren:"#7A6350",blad:["#9CC167","#B5D37F","#86AF58"],sol:"#FBF0D2",granntak:"#B96A52",grannvagg:"#EBDCB0"},
 sommar:{mark:"#8DB46C",mark2:"#79A25A",bak:"#86AC82",bak2:"#9DBE97",gren:"#6E5A48",blad:["#5E8F4A","#76A85B","#4C7B3F"],sol:"#FFF3CF",granntak:"#B5634B",grannvagg:"#EBDCB0"},
@@ -188,7 +189,7 @@ return (
 /* En fågel per dag, högst sju. Den är på väg när någon av dagens rutiner är gjord och landar när alla är det.
    Arten följer årstiden: domherre, blåmes, talgoxe, rödhake.
    [x, y, vänd åt höger, så mycket högre den sitter på snön] och platsen i luften [x, y, vänd åt höger]. */
-const FAGLAR = [[61,117,0],[254,80,1,13],[18,104,1],[314,80,0,13],[39,88,0],[284,80,0,13],[93,99,0,3]];
+const FAGLAR = [[37,117,0,1],[254,80,1,13],[14,125,1,2],[314,80,0,13],[101,116,0,2],[284,80,0,13],[71,97,0,3]];
 const FLYGER = [[268,36,0],[322,16,0],[238,10,1],[362,38,0],[284,-10,0],[352,-16,0],[314,46,0]];
 /* Dagens läge: null, "vag" eller "landat". En rutin räknas från dagen den började till dagen innan den slutade. */
 const fagelFor = (ds, routines, habits) => {
@@ -214,6 +215,29 @@ return (
 <path d="M-8,-12 L-10.8,-10.7 L-7.8,-10.2 Z" fill="#3A3F40"/>
 <circle cx="-5.3" cy="-12.3" r=".9" fill="#fff"/>
 <path d="M0,-8 Q6,-8.5 9,-3.5 Q3,-3 0,-8" fill={F.hatta} opacity=".55"/>
+</g>
+);
+}
+/* Äppelträdet till vänster om boden: krokig stam och krona beskuren som ett paraply, ritat efter Pers foto.
+   Blommar på våren, har kart på sommaren och röda äpplen på hösten. */
+const TRADGRENAR = [["M50,183 Q40,164 32,151",7],["M53,184 Q45,156 43,134 Q42,124 37,118",7.5],["M43,136 Q32,140 24,132 Q16,125 6,125",4.2],["M57,182 Q60,156 64,138 Q66,130 65,126",6.5],["M60,184 Q65,152 78,133 Q86,122 93,131 Q100,143 110,146",8.5],["M68,148 Q76,122 90,117 Q100,114 109,121",5]];
+const TRADSKOTT = "M37,119 l-5,-13 M38,119 l2,-16 M32,138 l-3,-15 M24,132 l-1,-14 M16,126 l-6,-12 M7,125 l-7,-8 M7,125 l-8,4 M12,125 l-5,9 M26,134 l-5,9 M65,127 l-4,-15 M65,127 l5,-17 M78,124 l-2,-15 M84,119 l2,-16 M93,116 l5,-14 M103,117 l7,-11 M109,121 l7,-3 M108,121 l4,9 M84,127 l3,-9 M102,142 l6,-9 M44,128 l6,-12 M33,152 l-5,-7";
+function Appeltrad({tid}) {
+const S = SCEN[tid], vinter = tid==="vinter", r = slump(tid==="host"?19:31);
+const krona = n => Array.from({length:n},()=>{ const x=-3+r()*120, t=(x-57)/60; return [x, 105+t*t*17+r()*r()*27]; });
+const pa = {fill:"none",strokeLinecap:"round",strokeLinejoin:"round"};
+return (
+<g>
+<path d="M44,207 Q50,200 48,182 L63,182 Q62,198 69,207 Q57,203 44,207 Z" fill={SCEN.bark}/>
+{TRADGRENAR.map((g,i)=><path key={i} d={g[0]} stroke={SCEN.bark} strokeWidth={g[1]} {...pa}/>)}
+<path d="M55,202 Q52,188 55,178 Q50,160 46,146 M59,198 Q60,180 66,158 Q72,142 80,132" stroke={SCEN.barkLjus} strokeWidth="1.5" opacity=".7" {...pa}/>
+<circle cx="31.4" cy="150" r="3" fill={SCEN.snitt}/>
+<path d={TRADSKOTT} stroke={SCEN.bark} strokeWidth="1.2" {...pa}/>
+{vinter&&<path d="M6,122.8 Q16,122.6 24,129.6 Q30,135 38,133.6 M68,140 Q76,119 90,114.4 Q100,111.6 108,118 M88,121.8 Q92,122.6 97,131 Q102,139 110,141.6" stroke="#fff" strokeWidth="2.6" {...pa}/>}
+{S.blad&&krona(tid==="sommar"?190:tid==="var"?75:95).map((p,i)=><ellipse key={i} cx={p[0].toFixed(1)} cy={p[1].toFixed(1)} rx={(2.6+r()*3).toFixed(1)} ry={(2.2+r()*2.2).toFixed(1)} fill={S.blad[i%3]} opacity=".94"/>)}
+{tid==="var"&&krona(95).map((p,i)=><circle key={i} cx={p[0].toFixed(1)} cy={p[1].toFixed(1)} r={(1.7+r()*1.3).toFixed(1)} fill={SCEN.appelblom[i%3]}/>)}
+{(tid==="host"||tid==="sommar")&&krona(tid==="host"?17:9).map((p,i)=><circle key={i} cx={p[0].toFixed(1)} cy={(p[1]+5).toFixed(1)} r={tid==="host"?2.9:2.1} fill={tid==="host"?SCEN.apple:SCEN.kart}/>)}
+{tid==="host"&&[[34,213],[47,217],[72,212],[86,216]].map((p,i)=><circle key={i} cx={p[0]} cy={p[1]} r="2.7" fill={SCEN.apple}/>)}
 </g>
 );
 }
@@ -254,20 +278,14 @@ return (
 <g>
 <path d="M22,170 V138 L58,116 L112,138 V170 Z" fill={S.grannvagg}/>
 <path d="M14,141 L56,111 L118,111 L132,141 Z" fill={S.granntak}/>
-<rect x="88" y="99" width="11" height="15" fill={vinter?"#8D8279":"#8A6A55"}/>
-{vinter&&<rect x="86.5" y="96.5" width="14" height="4" rx="2" fill="#fff"/>}
+<rect x="66" y="97" width="11" height="15" fill={vinter?"#8D8279":"#8A6A55"}/>
+{vinter&&<rect x="64.5" y="94.5" width="14" height="4" rx="2" fill="#fff"/>}
 <rect x="48" y="147" width="11" height="13" fill={SCEN.ruta} opacity=".55"/><rect x="82" y="147" width="11" height="13" fill={SCEN.ruta} opacity=".55"/>
 </g>
 {/* mark */}
 <path d="M-600,176 Q-200,160 90,170 T400,168 T1000,170 V270 H-600 Z" fill={S.mark2}/>
 <path d="M-600,206 Q-100,188 120,200 T420,202 T1000,196 V270 H-600 Z" fill={S.mark}/>
-{/* björken */}
-<g transform="translate(6.5 40.8) scale(.8)">
-<path d="M36,204 Q39,150 34,84" fill="none" stroke={vinter?"#F7F4EE":"#EFE9DC"} strokeWidth="6" strokeLinecap="round"/>
-<path d="M34,190h4M37,172h-4M34,158h5M36,139h-4M34,122h4M35,106h-4" stroke="#6C625A" strokeWidth="1.5"/>
-<path d="M36,130 Q24,108 8,104 M36,118 Q50,98 68,96 M35,104 Q26,88 14,80 M35,98 Q44,82 58,76 M34,88 Q34,72 40,60 M8,104 q-6,8 -8,18 M68,96 q6,8 7,20 M58,76 q8,6 11,14 M14,80 q-8,6 -10,14" fill="none" stroke={S.gren} strokeWidth="1.6" strokeLinecap="round"/>
-{S.blad&&(()=>{const r=slump(tid==="var"?31:19);const n=tid==="var"?70:tid==="sommar"?150:85;return Array.from({length:n},(_,i)=>{const a=r()*6.283,q=Math.sqrt(r()),x=36+Math.cos(a)*q*44,y=94+Math.sin(a)*q*34;return <ellipse key={i} cx={x.toFixed(1)} cy={y.toFixed(1)} rx={(2.4+r()*3.4).toFixed(1)} ry={(2.2+r()*2.8).toFixed(1)} fill={S.blad[Math.floor(r()*3)]} opacity=".92"/>;});})()}
-</g>
+<Appeltrad tid={tid}/>
 {/* syrenen bakom högra hörnet */}
 <Buske x={356} y={208} w={74} h={122} n={9} fro={5} gren={S.gren} blad={S.blad} blom={sommar?SCEN.syren:null} blomR={4.6} sno={vinter}/>
 {/* sidovägg */}
@@ -2171,9 +2189,8 @@ return Array.from({length:7},(_,i)=>{ const d=new Date(m); d.setDate(m.getDate()
 function RoutineToday({routines, habits, onToggle}) {
 const today = todayStr(), days = weekDays(today), active = routines.filter(r=>!r.end);
 if (!active.length) return null;
-const lage = fagelFor(today, routines, habits), kvar = active.filter(r=>!(habits[today]&&habits[today][r.id])).map(r=>r.name);
 return (
-<div style={{background:C.surface,borderRadius:20,padding:"16px 18px 4px"}}>
+<div style={{background:C.surface,borderRadius:20,padding:"16px 18px 8px"}}>
 <h2 style={{fontSize:FS.title,fontWeight:650,letterSpacing:"-0.01em",color:C.text,marginBottom:4}}>Rutiner idag</h2>
 {active.map((r,i)=>{
 const klar = !!(habits[today]&&habits[today][r.id]), n = days.filter(d=>habits[d]&&habits[d][r.id]).length;
@@ -2188,12 +2205,6 @@ return (
 </button>
 );
 })}
-<div aria-live="polite" style={{display:"flex",alignItems:"center",gap:12,minHeight:52,marginBottom:8,padding:lage?"8px 12px 8px 0":0,borderTop:`1px solid ${C.border}`,fontSize:FS.body,lineHeight:1.45,color:lage?C.text:C.muted}}>
-{lage&&<svg viewBox="-19 -21 38 32" width="44" height="37" aria-hidden="true" style={{flexShrink:0,marginLeft:-8}}>{lage==="landat"?<Fagel x={0} y={8} tid={arstid()}/>:<FlygFagel x={0} y={3} tid={arstid()}/>}</svg>}
-<span>{lage==="landat"?<><strong style={{fontWeight:600}}>Dagens fågel har landat.</strong>{active.length>1?" Båda är gjorda.":""}</>
-:lage?<><strong style={{fontWeight:600}}>Fågeln är på väg.</strong> Den landar när du gjort {kvar.join(" och ").toLowerCase()}.</>
-:active.length>1?"Gör båda så landar dagens fågel.":"Gör den så landar dagens fågel."}</span>
-</div>
 </div>
 );
 }
@@ -2679,7 +2690,6 @@ const allLogsSorted = [...logs].sort((a,b)=>a.date.localeCompare(b.date));
 /* Ljusen i Friggan: ett per loggat pass den här veckan. */
 const veckansPass = logs.filter(l=>l.date&&isoWeek(new Date(l.date+"T12:00:00"))===currentWeek()).length;
 const faglar = weekDays(todayStr()).map(d=>fagelFor(d,routines,habits)).filter(Boolean).map(x=>x==="landat"?"L":"V").join("");
-const landade = faglar.split("L").length-1;
 const idag = new Date().toLocaleDateString("sv-SE",{weekday:"long",day:"numeric",month:"long"});
 
 return (
@@ -2699,7 +2709,7 @@ return (
 <div className="bandtext">
 <div className="kick">{view==="home"?idag.charAt(0).toUpperCase()+idag.slice(1):"Friggan"}</div>
 <h1>{RUBRIK[view]}</h1>
-{view==="home"&&<div className="ljus">{!veckansPass&&!faglar?"Inget ljus tänt än i veckan":`${veckansPass} pass${landade?` och ${landade} ${landade===1?"fågel":"fåglar"} i veckan`:faglar?`, ${faglar.length===1?"en fågel":`${faglar.length} fåglar`} på väg`:" i veckan"}`}</div>}
+{view==="home"&&<div className="ljus">{veckansPass?`${veckansPass} pass i veckan`:"Inget ljus tänt än i veckan"}</div>}
 </div>
 {view==="home"&&<div className="bild"><Friggan tid={arstid()} pass={veckansPass} faglar={faglar}/></div>}
 </header>
