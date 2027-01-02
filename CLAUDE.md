@@ -17,7 +17,7 @@ Stilen är släkt med Gläntan och beskrivs i `DESIGN.md`. Färger (`C`), typsni
 
 - Färgerna i `C` är css-variabler från `lib/sasong.js`, som byter dem efter årstid. De går inte att sätta ihop med tillägg (`C.accent + "22"`).
 - Passfärgerna används som prick eller linje, inte som text eller stora ytor. Minst 13 px text.
-- `Friggan` är bilden på förstasidan. `arstid()` väljer årstid, och ett ljus tänds per pass i veckan: lampan, fönstret, sedan en lykta i taget. En fågel landar för varje bockad rutin i veckan (`FAGLAR`), och arten följer årstiden. Bildens färger ligger i `SCEN`. Bilden rör sig aldrig. På vintern faller snö över sidorna (`Snofall`), glesare i Logga, och inte alls om telefonen har minskad rörelse på.
+- `Friggan` är bilden på förstasidan. `arstid()` väljer årstid, och ett ljus tänds per pass i veckan: lampan, fönstret, sedan en lykta i taget. Rutinerna ger högst en fågel per dag, alltså sju i veckan: den är i luften (`FLYGER`) när någon av dagens rutiner är gjord och landar (`FAGLAR`) när alla är det (`fagelFor`). Arten följer årstiden. Bildens färger ligger i `SCEN`. Bilden rör sig aldrig. På vintern faller snö över sidorna (`Snofall`), glesare i Logga, och inte alls om telefonen har minskad rörelse på.
 - Lexend, ikonerna och manifesten ligger i `lib/`. Det finns en ikon per årstid (`ikon-<årstid>.svg` är källan till png-filerna, `vinter`, `var`, `sommar`, `host`), och skriptet i `<head>` väljer efter datum med `window.arstid()`.
 
 ## Regler som skyddar datan
@@ -50,7 +50,7 @@ Alla fält är frivilliga; de som saknas faller tillbaka på `PROGRAM_PLAN`. Tom
 ```json
 {"list":[{"id":"carry","name":"Bottoms-up carry","dose":"4 × 60 s","goal":3,"start":"2026-12-29","end":null}]}
 ```
-Högst två utan `end` åt gången. `goal` är gånger per vecka. Byt rutin genom att sätta `end` på den gamla och lägga till en ny med nytt `id`; ta aldrig bort gamla, då tappar bockarna sitt namn.
+Högst två utan `end` åt gången. `goal` är gånger per vecka. Byt rutin genom att sätta `end` på den gamla och lägga till en ny med nytt `id`; ta aldrig bort gamla, då tappar bockarna sitt namn. `start` och `end` avgör vilka rutiner som krävs för dagens fågel; tas en gammal rutin fram igen sätts `igen` till dagens datum, så att tidigare dagar inte ändras.
 
 **`cycling`** – cykelturerna, äldst först: `{"rides":[["2026-12-17 15:27",29.5,7.84,122,"F"]],"updated":"2026-12-29"}` = start, minuter, km, snittpuls (eller null), källa (F Fitness, S Strava, G genvägen). Turerna till 17 december 2026 är inlästa ur Apples hälsoexport; nya kommer från genvägen "Cykling till Friggan" på Pers iPhone via edge-funktionen `cykling` (källa i `supabase/functions/`, tabell i `supabase/cykling.sql`). Nyckel och turer känns igen på innehållet, inte på fältens namn. Genvägen skickar råa bitar av cykeldistans och puls, funktionen bygger turerna. Nyckeln skapas i Friggan under Mer, kan bara lägga till turer och sparas bara som kontrollsumma. Rådata sparas; orimliga tider rättas vid visning (`rideMin`). Pendlingens form jämförs bara mellan år, aldrig mellan årstider.
 
