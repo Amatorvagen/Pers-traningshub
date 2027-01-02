@@ -131,7 +131,7 @@ const SCEN = {
 vagg:"#E6B84F",vaggSida:"#CB9C3C",ribba:"#D2A340",ribbaSida:"#B78A31",skugga:"#A87B27",foder:"#FBF8F1",foderSkugga:"#D5DAD6",
 tak:"#4C565A",ruta:"#33424A",ljus:"#FFDB8C",sken:"#FFC65C",lampaAv:"#F6EBD3",jarn:"#2E3536",
 rosor:["#D9577B","#E98AA2","#C73E63"],syren:["#A98BC9","#C2A9DC","#8F70B5"],nypon:"#C4452F",
-bark:"#65564E",barkLjus:"#8E7D71",snitt:"#C9A883",appelblom:["#FFFFFF","#FBE3E8","#F3BFCC"],apple:"#C63D2F",kart:"#B9C95A",
+bark:"#65564E",barkLjus:"#8E7D71",appelblom:["#FFFFFF","#FBE3E8","#F3BFCC"],apple:"#C63D2F",kart:"#B9C95A",
 vinter:{mark:"#F4F9FB",mark2:"#DFEBF0",bak:"#9DB6C0",bak2:"#B3C8D1",gren:"#6F6A68",blad:null,sol:"#FBDCC0",granntak:"#C9D8DE",grannvagg:"#D8CDB0"},
 var:{mark:"#A9C48C",mark2:"#94B47A",bak:"#A9C3A0",bak2:"#BCD1B3",gren:"#7A6350",blad:["#9CC167","#B5D37F","#86AF58"],sol:"#FBF0D2",granntak:"#B96A52",grannvagg:"#EBDCB0"},
 sommar:{mark:"#8DB46C",mark2:"#79A25A",bak:"#86AC82",bak2:"#9DBE97",gren:"#6E5A48",blad:["#5E8F4A","#76A85B","#4C7B3F"],sol:"#FFF3CF",granntak:"#B5634B",grannvagg:"#EBDCB0"},
@@ -189,7 +189,7 @@ return (
 /* En fågel per dag, högst sju. Den är på väg när någon av dagens rutiner är gjord och landar när alla är det.
    Arten följer årstiden: domherre, blåmes, talgoxe, rödhake.
    [x, y, vänd åt höger, så mycket högre den sitter på snön] och platsen i luften [x, y, vänd åt höger]. */
-const FAGLAR = [[37,117,0,1],[254,80,1,13],[14,125,1,2],[314,80,0,13],[101,116,0,2],[284,80,0,13],[71,97,0,3]];
+const FAGLAR = [[37,117,0,1],[254,80,1,13],[14,125,1,2],[314,80,0,13],[101,116,0,2],[284,80,0,13],[67,126,0]];
 const FLYGER = [[268,36,0],[322,16,0],[238,10,1],[362,38,0],[284,-10,0],[352,-16,0],[314,46,0]];
 /* Dagens läge: null, "vag" eller "landat". En rutin räknas från dagen den började till dagen innan den slutade. */
 const fagelFor = (ds, routines, habits) => {
@@ -220,8 +220,8 @@ return (
 }
 /* Äppelträdet till vänster om boden: krokig stam och krona beskuren som ett paraply, ritat efter Pers foto.
    Blommar på våren, har kart på sommaren och röda äpplen på hösten. */
-const TRADGRENAR = [["M50,183 Q40,164 32,151",7],["M53,184 Q45,156 43,134 Q42,124 37,118",7.5],["M43,136 Q32,140 24,132 Q16,125 6,125",4.2],["M57,182 Q60,156 64,138 Q66,130 65,126",6.5],["M60,184 Q65,152 78,133 Q86,122 93,131 Q100,143 110,146",8.5],["M68,148 Q76,122 90,117 Q100,114 109,121",5]];
-const TRADSKOTT = "M37,119 l-5,-13 M38,119 l2,-16 M32,138 l-3,-15 M24,132 l-1,-14 M16,126 l-6,-12 M7,125 l-7,-8 M7,125 l-8,4 M12,125 l-5,9 M26,134 l-5,9 M65,127 l-4,-15 M65,127 l5,-17 M78,124 l-2,-15 M84,119 l2,-16 M93,116 l5,-14 M103,117 l7,-11 M109,121 l7,-3 M108,121 l4,9 M84,127 l3,-9 M102,142 l6,-9 M44,128 l6,-12 M33,152 l-5,-7";
+const TRADGRENAR = [["M53,184 Q45,156 43,134 Q42,124 37,118",7.5],["M43,136 Q32,140 24,132 Q16,125 6,125",4.2],["M57,182 Q60,156 64,138 Q66,130 65,126",6.5],["M60,184 Q65,152 78,133 Q86,122 93,131 Q100,143 110,146",8.5],["M68,148 Q76,122 90,117 Q100,114 109,121",5]];
+const TRADSKOTT = "M37,119 l-5,-13 M38,119 l2,-16 M32,138 l-3,-15 M24,132 l-1,-14 M16,126 l-6,-12 M7,125 l-7,-8 M7,125 l-8,4 M12,125 l-5,9 M26,134 l-5,9 M65,127 l-5,-9 M65,127 l6,-8 M78,124 l-2,-15 M84,119 l2,-16 M93,116 l5,-14 M103,117 l7,-11 M109,121 l7,-3 M108,121 l4,9 M84,127 l3,-9 M102,142 l6,-9 M44,128 l6,-12";
 function Appeltrad({tid}) {
 const S = SCEN[tid], vinter = tid==="vinter", r = slump(tid==="host"?19:31);
 const krona = n => Array.from({length:n},()=>{ const x=-3+r()*120, t=(x-57)/60; return [x, 105+t*t*17+r()*r()*27]; });
@@ -231,7 +231,6 @@ return (
 <path d="M44,207 Q50,200 48,182 L63,182 Q62,198 69,207 Q57,203 44,207 Z" fill={SCEN.bark}/>
 {TRADGRENAR.map((g,i)=><path key={i} d={g[0]} stroke={SCEN.bark} strokeWidth={g[1]} {...pa}/>)}
 <path d="M55,202 Q52,188 55,178 Q50,160 46,146 M59,198 Q60,180 66,158 Q72,142 80,132" stroke={SCEN.barkLjus} strokeWidth="1.5" opacity=".7" {...pa}/>
-<circle cx="31.4" cy="150" r="3" fill={SCEN.snitt}/>
 <path d={TRADSKOTT} stroke={SCEN.bark} strokeWidth="1.2" {...pa}/>
 {vinter&&<path d="M6,122.8 Q16,122.6 24,129.6 Q30,135 38,133.6 M68,140 Q76,119 90,114.4 Q100,111.6 108,118 M88,121.8 Q92,122.6 97,131 Q102,139 110,141.6" stroke="#fff" strokeWidth="2.6" {...pa}/>}
 {S.blad&&krona(tid==="sommar"?190:tid==="var"?75:95).map((p,i)=><ellipse key={i} cx={p[0].toFixed(1)} cy={p[1].toFixed(1)} rx={(2.6+r()*3).toFixed(1)} ry={(2.2+r()*2.2).toFixed(1)} fill={S.blad[i%3]} opacity=".94"/>)}
@@ -278,8 +277,6 @@ return (
 <g>
 <path d="M22,170 V138 L58,116 L112,138 V170 Z" fill={S.grannvagg}/>
 <path d="M14,141 L56,111 L118,111 L132,141 Z" fill={S.granntak}/>
-<rect x="66" y="97" width="11" height="15" fill={vinter?"#8D8279":"#8A6A55"}/>
-{vinter&&<rect x="64.5" y="94.5" width="14" height="4" rx="2" fill="#fff"/>}
 <rect x="48" y="147" width="11" height="13" fill={SCEN.ruta} opacity=".55"/><rect x="82" y="147" width="11" height="13" fill={SCEN.ruta} opacity=".55"/>
 </g>
 {/* mark */}
